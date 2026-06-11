@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya Semikonduktor</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE — true fullscreen, no scroll, no black bars
+   ============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #000d1a;
+  font-family: 'Exo 2', sans-serif;
+}
+
+/* ============================================================
+   PAGE SYSTEM
+   ============================================================ */
+.page {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  overflow: hidden;
+}
+.page.active { display: flex; }
+
+/* ============================================================
+   SPLASH SCREEN
+   ============================================================ */
+#splash {
+  background: linear-gradient(135deg, #000d1a 0%, #001a3a 45%, #002d6b 75%, #000d1a 100%);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vh;
+  position: relative;
+}
+
+#splashCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.splash-badge {
+  position: relative;
+  z-index: 5;
+  background: rgba(0,200,255,0.12);
+  border: 1px solid rgba(0,245,255,0.35);
+  border-radius: 50px;
+  padding: 0.5vh 2.5vw;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(10px, 1vw, 16px);
+  color: #00f5ff;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  animation: badgeGlow 2.5s ease-in-out infinite alternate;
+}
+@keyframes badgeGlow {
+  from { box-shadow: 0 0 10px rgba(0,245,255,0.2); }
+  to   { box-shadow: 0 0 28px rgba(0,245,255,0.7); }
+}
+
+/* Atom */
+.splash-atom {
+  position: relative;
+  z-index: 5;
+  width: clamp(100px, 18vmin, 220px);
+  height: clamp(100px, 18vmin, 220px);
+}
+.nucleus {
+  position: absolute;
+  top:50%; left:50%;
+  transform: translate(-50%,-50%);
+  width: 22%; height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffea00, #ff6b00);
+  box-shadow: 0 0 20px #ffea00, 0 0 45px #ff6b00;
+  animation: pulseNucleus 2s ease-in-out infinite;
+}
+@keyframes pulseNucleus {
+  0%,100% { transform: translate(-50%,-50%) scale(1);   box-shadow: 0 0 20px #ffea00, 0 0 45px #ff6b00; }
+  50%      { transform: translate(-50%,-50%) scale(1.2); box-shadow: 0 0 35px #ffea00, 0 0 80px #ff6b00; }
+}
+.orbit {
+  position: absolute;
+  top:50%; left:50%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,245,255,0.35);
+  transform-origin: 0 0;
+}
+.o1 { width:52%; height:52%; transform:translate(-50%,-50%) rotate(0deg);   animation: s1 3s linear infinite; }
+.o2 { width:73%; height:73%; transform:translate(-50%,-50%) rotate(60deg);  animation: s2 4.5s linear infinite; }
+.o3 { width:95%; height:95%; transform:translate(-50%,-50%) rotate(120deg); animation: s3 6s linear infinite; }
+@keyframes s1 { to { transform:translate(-50%,-50%) rotate(360deg); } }
+@keyframes s2 { to { transform:translate(-50%,-50%) rotate(420deg); } }
+@keyframes s3 { to { transform:translate(-50%,-50%) rotate(480deg); } }
+.electron {
+  position: absolute;
+  width: 11%; height: 11%;
+  background: #00f5ff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #00f5ff;
+  top: -5.5%; left: 50%;
+  transform: translateX(-50%);
+}
+
+.splash-title {
+  position: relative;
+  z-index: 5;
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(28px, 4.5vw, 80px);
+  font-weight: 900;
+  color: white;
+  text-align: center;
+  line-height: 1.15;
+  text-shadow: 0 0 40px rgba(0,245,255,0.4);
+  animation: fadeUp 0.8s ease both 0.3s;
+}
+.splash-title span {
+  background: linear-gradient(90deg, #00f5ff, #0066ff, #00f5ff);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { to { background-position: 200%; } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+.splash-sub {
+  position: relative;
+  z-index: 5;
+  font-size: clamp(12px, 1.5vw, 24px);
+  color: rgba(255,255,255,0.65);
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  animation: fadeUp 0.8s ease both 0.55s;
+}
+
+.splash-chips {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  gap: 1.5vw;
+  animation: fadeUp 0.8s ease both 0.75s;
+}
+.chip-icon {
+  width: clamp(70px, 7vw, 130px);
+  height: clamp(40px, 4vw, 75px);
+  background: linear-gradient(135deg, rgba(0,26,58,0.9), rgba(0,45,107,0.9));
+  border: 1px solid rgba(0,245,255,0.35);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  font-size: clamp(8px, 0.75vw, 13px);
+  color: #00f5ff;
+  font-family: 'Share Tech Mono', monospace;
+  position: relative;
+  overflow: hidden;
+}
+.chip-icon svg { width: 38%; height: 38%; }
+.chip-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, transparent 40%, rgba(0,245,255,0.12) 50%, transparent 60%);
+  animation: chipShine 3.5s linear infinite;
+}
+@keyframes chipShine { from { transform:translateX(-200%) rotate(45deg); } to { transform:translateX(200%) rotate(45deg); } }
+
+.btn-mulai {
+  position: relative;
+  z-index: 5;
+  background: linear-gradient(135deg, #0055dd, #00c8ff);
+  border: none;
+  border-radius: 50px;
+  padding: clamp(8px,1.2vh,16px) clamp(28px,4vw,70px);
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(12px, 1.35vw, 22px);
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 0 35px rgba(0,100,255,0.55), 0 8px 30px rgba(0,0,0,0.3);
+  animation: fadeUp 0.8s ease both 1s, btnFloat 3s ease-in-out 2s infinite;
+  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+.btn-mulai:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 0 55px rgba(0,200,255,0.8), 0 15px 40px rgba(0,0,0,0.4); }
+.btn-mulai::after { content:''; position:absolute; inset:0; background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.18) 50%,transparent 60%); transform:translateX(-100%); transition:transform 0.5s; }
+.btn-mulai:hover::after { transform:translateX(100%); }
+@keyframes btnFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+/* Floating decorative symbols */
+.f-sym {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.5;
+  animation: floatSym ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes floatSym {
+  0%,100% { transform: translateY(0) rotate(var(--r,0deg)); }
+  50%      { transform: translateY(-12px) rotate(var(--r,0deg)); }
+}
+
+/* ============================================================
+   MENU UTAMA
+   ============================================================ */
+#menu {
+  flex-direction: column;
+  background: linear-gradient(160deg, #f0f8ff 0%, #e0f4fe 50%, #dbeafe 100%);
+  position: relative;
+}
+.menu-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.12;
+}
+
+/* Header */
+.menu-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+  padding: 1.8vh 2.5vw;
+  border-bottom: 1px solid rgba(0,102,255,0.1);
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+}
+.logo-box {
+  width: clamp(36px,4vw,60px);
+  height: clamp(36px,4vw,60px);
+  background: linear-gradient(135deg,#0066ff,#00c8ff);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 18px rgba(0,102,255,0.4);
+  flex-shrink: 0;
+}
+.logo-box svg { width:58%; height:58%; }
+.header-text h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(13px,1.5vw,26px);
+  font-weight: 900;
+  color: #0a1628;
+}
+.header-text p {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(8px,0.7vw,13px);
+  color: #4a6fa5;
+}
+.header-line { flex:1; height:2px; background:linear-gradient(90deg,transparent,rgba(0,102,255,0.25),transparent); }
+.header-ver {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(8px,0.65vw,12px);
+  color: #4a6fa5;
+}
+
+/* Menu body */
+.menu-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 2fr 1.8fr 2.4fr;
+  gap: 2vw;
+  padding: 2vh 2.5vw;
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+}
+
+/* Left col */
+.menu-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.5vh;
+}
+.welcome-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(18px, 2.4vw, 44px);
+  font-weight: 900;
+  color: #0a1628;
+  line-height: 1.22;
+}
+.welcome-title span {
+  background: linear-gradient(90deg,#0066ff,#00c8ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.welcome-desc {
+  font-size: clamp(10px,0.95vw,16px);
+  color: #4a6fa5;
+  line-height: 1.65;
+}
+.stats-row { display:flex; gap:1.5vw; }
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5vh 1.8vw;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0,102,255,0.1);
+  border: 1px solid rgba(0,200,255,0.18);
+}
+.stat-num {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(16px,2vw,36px);
+  font-weight: 900;
+  color: #0066ff;
+}
+.stat-lbl { font-size: clamp(8px,0.68vw,12px); color:#4a6fa5; }
+
+/* Center: chip visual */
+.menu-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chip-3d-wrap {
+  width: clamp(120px,22vmin,280px);
+  height: clamp(120px,22vmin,280px);
+  position: relative;
+}
+.chip-body {
+  position: absolute;
+  top:22%; left:22%; right:22%; bottom:22%;
+  background: linear-gradient(135deg,#0d1b2a,#1a2f4a);
+  border-radius: 10%;
+  border: 2px solid #00c8ff;
+  box-shadow: 0 0 0 2px #00c8ff, 0 0 35px rgba(0,200,255,0.5), inset 0 0 20px rgba(0,200,255,0.08);
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  grid-template-rows: repeat(4,1fr);
+  gap: 3px;
+  padding: 12%;
+  animation: chipGlow 3s ease-in-out infinite;
+}
+@keyframes chipGlow {
+  0%,100% { box-shadow:0 0 0 2px #00c8ff,0 0 35px rgba(0,200,255,0.4); }
+  50%      { box-shadow:0 0 0 2px #00f5ff,0 0 70px rgba(0,245,255,0.75); }
+}
+.cc { background:rgba(0,200,255,0.08); border-radius:2px; border:1px solid rgba(0,200,255,0.15); }
+.cc.on { background:rgba(0,245,255,0.38); border-color:rgba(0,245,255,0.55); animation:cellBlink 2s ease-in-out infinite; }
+@keyframes cellBlink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+.pin { position:absolute; background:#99a; border-radius:1px; }
+
+/* Right: nav grid */
+.menu-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5vh;
+}
+.nav-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(8px,0.65vw,12px);
+  color: #4a6fa5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nav-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 0.8fr 1fr 1fr;
+  gap: 1vh 1.5vw;
+  flex: 1;
+}
+.nav-card.hero { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 3%; padding: 2.5% 4%; }
+.nav-card.hero h3 { margin-bottom: 0.3vh; }
+.nav-card.hero .hero-text { flex: 1; display: flex; flex-direction: column; }
+.nav-card {
+  background: white;
+  border-radius: 16px;
+  padding: 3% 4%;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+  transition: all 0.32s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.nav-card::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:3px;
+  background: var(--accent);
+  border-radius:16px 16px 0 0;
+}
+.nav-card:hover {
+  transform: translateY(-5px) scale(1.025);
+  box-shadow: 0 14px 38px rgba(0,0,0,0.14);
+  border-color: var(--accent);
+}
+.nav-icon {
+  width: clamp(26px,2.8vw,50px);
+  height: clamp(26px,2.8vw,50px);
+  border-radius: 10px;
+  background: var(--icon-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.nav-icon svg { width:56%; height:56%; }
+.nav-card h3 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(9px,0.95vw,17px);
+  font-weight: 700;
+  color: #0a1628;
+}
+.nav-card p {
+  font-size: clamp(7px,0.72vw,13px);
+  color: #4a6fa5;
+  line-height: 1.5;
+  flex: 1;
+}
+.nav-arrow {
+  align-self: flex-end;
+  width: clamp(20px,1.8vw,32px);
+  height: clamp(20px,1.8vw,32px);
+  border-radius: 50%;
+  background: var(--icon-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s;
+}
+.nav-card:hover .nav-arrow { transform: translateX(4px); }
+
+/* ============================================================
+   SHARED INNER PAGE LAYOUT
+   ============================================================ */
+.inner-page {
+  flex-direction: column;
+  background: #f0f8ff;
+}
+
+.page-hdr {
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #001835, #002d6b);
+  padding: 1.5vh 2.5vw;
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  position: relative;
+  overflow: hidden;
+}
+.page-hdr::after {
+  content:'';
+  position:absolute;
+  right:0;top:0;bottom:0;
+  width:30%;
+  background:linear-gradient(90deg,transparent,rgba(0,200,255,0.08));
+  pointer-events:none;
+}
+.btn-back {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  padding: 0.7vh 1.5vw;
+  color: white;
+  font-family: 'Exo 2', sans-serif;
+  font-size: clamp(9px,0.82vw,14px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.btn-back:hover { background:rgba(255,255,255,0.22); }
+.hdr-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(12px,1.35vw,24px);
+  font-weight: 700;
+  color: white;
+}
+.hdr-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(7px,0.7vw,12px);
+  color: rgba(255,255,255,0.55);
+}
+
+/* ============================================================
+   MATERI
+   ============================================================ */
+.materi-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.materi-sidebar {
+  width: 21%;
+  background: white;
+  border-right: 1px solid rgba(0,102,255,0.1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.sb-top {
+  padding: 1.5vh 2vw;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(7px,0.62vw,11px);
+  color: #4a6fa5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.sb-item {
+  padding: 1.5vh 2vw 1.5vh 2.5vw;
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  font-size: clamp(8px,0.78vw,14px);
+  color: #1e3a5f;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.sb-item:hover, .sb-item.active {
+  background: linear-gradient(90deg,rgba(0,102,255,0.08),transparent);
+  border-left-color: #0066ff;
+  color: #0066ff;
+  font-weight: 600;
+}
+.sb-dot { width:0.45vw; height:0.45vw; min-width:5px; min-height:5px; border-radius:50%; background:#0066ff; opacity:0.35; flex-shrink:0; }
+.sb-item.active .sb-dot { opacity:1; }
+
+.materi-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2vh 2.5vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+}
+.ms { display:none; flex-direction:column; gap:1.5vh; }
+.ms.show { display:flex; animation:fadeIn 0.38s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.mc {
+  background: white;
+  border-radius: 12px;
+  padding: 2.5vh 2.5vw;
+  border: 1px solid rgba(0,102,255,0.09);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+.mc h3 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(10px,1vw,18px);
+  color: #0066ff;
+  margin-bottom: 1.5vh;
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+}
+.mc p, .mc li {
+  font-size: clamp(8px,0.82vw,15px);
+  color: #1e3a5f;
+  line-height: 1.7;
+}
+.mc ul { padding-left: 3%; }
+
+.cmp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2%; margin-top:1.5vh; }
+.cmp-item { border-radius:10px; padding:3% 3%; text-align:center; }
+.cmp-item h4 { font-size:clamp(8px,0.82vw,14px); font-weight:700; margin-bottom:1.5%; }
+.cmp-bar { height:7px; border-radius:4px; margin:1.5% auto; }
+.cmp-item p { font-size:clamp(7px,0.7vw,12px); }
+
+.band-diag {
+  background:#001a3a;
+  border-radius:10px;
+  padding:2.5%;
+  margin-top:1.5vh;
+  display:flex;
+  gap:5%;
+  align-items:stretch;
+  min-height: 12vh;
+}
+.band-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:3%; }
+.band-lbl { color:rgba(255,255,255,0.65); font-size:clamp(7px,0.65vw,11px); text-align:center; }
+.band-c, .band-v { height:22%; border-radius:4px; width:100%; }
+.band-gap { display:flex; align-items:center; justify-content:center; font-size:clamp(6px,0.6vw,10px); color:rgba(255,255,255,0.45); flex:1; }
+
+.tag-row { display:flex; flex-wrap:wrap; gap:1.5%; margin-top:1.5vh; }
+.tag {
+  background:linear-gradient(135deg,#e3f2fd,#bbdefb);
+  border:1px solid rgba(33,150,243,0.3);
+  border-radius:20px;
+  padding:0.5% 2%;
+  font-size:clamp(7px,0.7vw,12px);
+  color:#1565c0;
+  font-weight:600;
+}
+
+.duo-grid { display:grid; grid-template-columns:1fr 1fr; gap:2%; margin-top:1.5vh; }
+.duo-item { border-radius:8px; padding:3%; }
+
+.app-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2%;
+  margin-top:1.5vh;
+}
+.app-item {
+  text-align:center;
+  padding:3%;
+  background:#f8f9fa;
+  border-radius:10px;
+  border:1px solid #dee2e6;
+}
+.app-em { font-size:clamp(16px,2vw,36px); margin-bottom:5%; }
+.app-t { font-size:clamp(7px,0.72vw,13px); font-weight:700; color:#0066ff; }
+.app-s { font-size:clamp(6px,0.65vw,11px); color:#666; }
+
+/* ============================================================
+   PANDUAN
+   ============================================================ */
+.panduan-body {
+  flex:1;
+  overflow-y:auto;
+  padding:2vh 2.5vw;
+  display:flex;
+  gap:2vw;
+  min-height:0;
+}
+.panduan-steps { flex:1; display:flex; flex-direction:column; gap:1.2vh; }
+.step-card {
+  background:white;
+  border-radius:12px;
+  padding:1.8vh 2vw;
+  display:flex;
+  align-items:flex-start;
+  gap:2vw;
+  border:1px solid rgba(0,102,255,0.08);
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  animation:slideIn 0.38s ease both;
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(-18px)} to{opacity:1;transform:translateX(0)} }
+.step-num {
+  width:clamp(28px,3vw,52px);
+  height:clamp(28px,3vw,52px);
+  background:linear-gradient(135deg,#0066ff,#00c8ff);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Orbitron',monospace;
+  font-size:clamp(10px,1.1vw,20px);
+  font-weight:900;
+  color:white;
+  flex-shrink:0;
+  box-shadow:0 4px 14px rgba(0,102,255,0.4);
+}
+.step-card h4 { font-family:'Orbitron',monospace; font-size:clamp(9px,0.92vw,16px); color:#0a1628; margin-bottom:0.6vh; }
+.step-card p { font-size:clamp(7px,0.78vw,14px); color:#4a6fa5; line-height:1.6; }
+
+.panduan-tips { width:26%; display:flex; flex-direction:column; gap:1.5vh; flex-shrink:0; }
+.tip-card {
+  background:linear-gradient(135deg,#001835,#002d6b);
+  border-radius:12px;
+  padding:3% 5%;
+  color:white;
+  flex:1;
+}
+.tip-card h4 { font-family:'Orbitron',monospace; font-size:clamp(8px,0.82vw,14px); color:#00c8ff; margin-bottom:2%; display:flex; align-items:center; gap:3%; }
+.tip-card p, .tip-card li { font-size:clamp(7px,0.7vw,12px); color:rgba(255,255,255,0.68); line-height:1.65; }
+.tip-card ul { padding-left:4%; }
+
+/* ============================================================
+   LAB MAYA
+   ============================================================ */
+#lab {
+  flex-direction: column;
+  background: linear-gradient(160deg,#001a3a,#000d1a);
+  height: 100vh;
+  overflow: hidden;
+}
+.scan-line {
+  position:absolute;
+  left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#00f5ff,transparent);
+  opacity:0.4;
+  animation:scan 5s linear infinite;
+  pointer-events:none;
+  z-index:50;
+}
+@keyframes scan { from{top:0} to{top:100%} }
+
+.lab-hdr {
+  flex-shrink:0;
+  background:rgba(0,0,0,0.35);
+  border-bottom:1px solid rgba(0,200,255,0.18);
+  padding:1vh 2vw;
+  display:flex;
+  align-items:center;
+  gap:2vw;
+}
+.lab-title { font-family:'Orbitron',monospace; font-size:clamp(11px,1.2vw,22px); font-weight:700; color:#00f5ff; }
+.lab-crumb { font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.65vw,11px); color:rgba(255,255,255,0.38); }
+.lab-tabs { display:flex; gap:0.8vw; margin-left:auto; }
+.lab-tab {
+  background:rgba(0,200,255,0.07);
+  border:1px solid rgba(0,200,255,0.18);
+  border-radius:6px;
+  padding:0.7vh 1.5vw;
+  font-family:'Exo 2',sans-serif;
+  font-size:clamp(8px,0.72vw,13px);
+  color:rgba(255,255,255,0.55);
+  cursor:pointer;
+  transition:all 0.18s;
+}
+.lab-tab.active,.lab-tab:hover { background:rgba(0,200,255,0.2); border-color:#00f5ff; color:#00f5ff; }
+.btn-home-lab {
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:6px;
+  padding:0.7vh 1.5vw;
+  color:rgba(255,255,255,0.55);
+  font-family:'Exo 2',sans-serif;
+  font-size:clamp(8px,0.72vw,13px);
+  cursor:pointer;
+  transition:all 0.18s;
+}
+.btn-home-lab:hover { background:rgba(255,255,255,0.15); color:white; }
+
+.lab-body { flex:1; display:flex; min-height:0; overflow:hidden; }
+
+.lab-left {
+  width:22%;
+  border-right:1px solid rgba(0,200,255,0.14);
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+  overflow:hidden;
+}
+.panel-ttl {
+  padding:1.2vh 2vw;
+  font-family:'Share Tech Mono',monospace;
+  font-size:clamp(7px,0.65vw,11px);
+  color:#00c8ff;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  border-bottom:1px solid rgba(0,200,255,0.1);
+  background:rgba(0,200,255,0.03);
+}
+.sim-list { flex:1; overflow-y:auto; padding:1.5%; display:flex; flex-direction:column; gap:1vh; }
+.sim-item {
+  background:rgba(0,30,60,0.5);
+  border:1px solid rgba(0,200,255,0.14);
+  border-radius:10px;
+  padding:2.5% 3.5%;
+  cursor:pointer;
+  transition:all 0.22s;
+}
+.sim-item:hover,.sim-item.on {
+  background:rgba(0,80,180,0.22);
+  border-color:#00f5ff;
+  box-shadow:0 0 14px rgba(0,200,255,0.2);
+}
+.sim-item h4 { font-size:clamp(8px,0.78vw,14px); color:white; margin-bottom:1.5%; font-weight:600; }
+.sim-item p { font-size:clamp(7px,0.65vw,11px); color:rgba(255,255,255,0.48); line-height:1.5; }
+.sim-badge {
+  display:inline-block;
+  background:rgba(0,200,255,0.12);
+  border:1px solid rgba(0,200,255,0.28);
+  border-radius:20px;
+  padding:0.8% 3%;
+  font-size:clamp(6px,0.58vw,10px);
+  color:#00c8ff;
+  font-family:'Share Tech Mono',monospace;
+  margin-top:1.5%;
+}
+
+.lab-center { flex:1; display:flex; flex-direction:column; min-width:0; overflow:hidden; }
+.sim-vp {
+  flex:1;
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  justify-content:stretch;
+  background:radial-gradient(ellipse at center,rgba(0,25,55,0.85),rgba(0,8,22,0.97));
+  overflow:hidden;
+  min-height:0;
+}
+.sim-vp::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:linear-gradient(rgba(0,200,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,0.035) 1px,transparent 1px);
+  background-size:4% 4%;
+  pointer-events:none;
+}
+
+.sim-scene { display:none; width:100%; height:100%; overflow:hidden; position:relative; z-index:1; }
+.sim-scene.on { display:flex; align-items:stretch; justify-content:stretch; }
+
+/* Loading */
+.loading-ov {
+  position:absolute;
+  inset:0;
+  background:rgba(0,8,22,0.92);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2vh;
+  z-index:80;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.28s;
+}
+.loading-ov.show { opacity:1; pointer-events:all; }
+.loading-ring {
+  width:clamp(30px,4vw,70px);
+  height:clamp(30px,4vw,70px);
+  border:3px solid rgba(0,200,255,0.18);
+  border-top-color:#00f5ff;
+  border-radius:50%;
+  animation:spin 0.9s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+.loading-txt { font-family:'Share Tech Mono',monospace; font-size:clamp(9px,0.82vw,14px); color:#00f5ff; }
+
+/* Scene 0 — Materials */
+.mat-scene {
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  padding:0 5%;
+  width:100%;
+  height:100%;
+}
+.mat-ttl { font-family:'Share Tech Mono',monospace; font-size:clamp(9px,0.82vw,14px); color:#00f5ff; letter-spacing:0.1em; padding: 1.8vh 0 1.2vh; flex-shrink:0; text-align:center; }
+.mat-row { width:88%; display:flex; align-items:center; gap:2%; flex:1; min-height:0; }
+.mat-lbl { width:18%; text-align:right; font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.72vw,13px); color:rgba(255,255,255,0.68); line-height:1.4; flex-shrink:0; }
+.mat-cct {
+  flex:1;
+  height:100%;
+  min-height: clamp(50px,7vh,110px);
+  background:rgba(0,18,45,0.85);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:8px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+}
+.mat-wire { position:absolute; top:50%; left:0; right:0; height:3px; transform:translateY(-50%); }
+.mat-mat {
+  position:absolute;
+  top:18%; left:35%; right:35%; bottom:18%;
+  border-radius:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(8px,0.75vw,13px);
+  font-weight:700;
+  z-index:3;
+}
+.bat {
+  position:absolute;
+  left:2%;
+  width:7%;
+  height:68%;
+  border:2px solid #777;
+  border-radius:3px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(7px,0.65vw,11px);
+  color:#777;
+  background:rgba(0,0,0,0.5);
+}
+.bulb {
+  position:absolute;
+  right:3%;
+  width:clamp(18px,2.5vh,40px);
+  height:clamp(18px,2.5vh,40px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(12px,1.8vh,28px);
+  transition:filter 0.4s;
+}
+.bulb.on { filter:drop-shadow(0 0 8px #ffeb00) brightness(1.4); }
+.mat-st { width:11%; font-family:'Share Tech Mono',monospace; font-size:clamp(6px,0.62vw,11px); color:rgba(255,255,255,0.38); text-align:center; flex-shrink:0; }
+
+.temp-row { display:flex; align-items:center; gap:1.5vw; width:88%; padding: 1.5vh 0 2vh; flex-shrink:0; }
+.temp-lbl { font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.68vw,12px); color:rgba(255,255,255,0.48); white-space:nowrap; }
+.temp-val { font-family:'Share Tech Mono',monospace; font-size:clamp(8px,0.72vw,13px); color:#ffea00; min-width:4vw; text-align:right; white-space:nowrap; }
+.temp-eff { font-family:'Share Tech Mono',monospace; font-size:clamp(6px,0.62vw,11px); color:rgba(255,255,255,0.38); white-space:nowrap; }
+
+/* ── CUSTOM RANGE SLIDER ── */
+input[type=range] {
+  -webkit-appearance:none;
+  appearance:none;
+  flex:1;
+  height:clamp(16px,2vh,26px);
+  background:transparent;
+  cursor:pointer;
+  outline:none;
+  position:relative;
+  z-index:2;
+  margin:0;
+  padding:0;
+  touch-action:none;
+}
+/* WebKit track */
+input[type=range]::-webkit-slider-runnable-track {
+  height:clamp(5px,0.7vh,9px);
+  background:linear-gradient(90deg,rgba(0,245,255,0.35),rgba(0,245,255,0.08));
+  border:1px solid rgba(0,245,255,0.35);
+  border-radius:999px;
+  box-shadow:inset 0 0 6px rgba(0,0,0,0.45);
+}
+/* WebKit thumb */
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none;
+  appearance:none;
+  width:clamp(16px,2vh,26px);
+  height:clamp(16px,2vh,26px);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#9bf6ff,#00f5ff 55%,#006a80 100%);
+  border:2px solid #e6feff;
+  box-shadow:0 0 10px rgba(0,245,255,0.85),0 0 18px rgba(0,245,255,0.45),0 2px 4px rgba(0,0,0,0.5);
+  cursor:grab;
+  margin-top:calc((clamp(5px,0.7vh,9px) - clamp(16px,2vh,26px)) / 2);
+  transition:transform 0.12s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.12); }
+input[type=range]:active::-webkit-slider-thumb { cursor:grabbing; transform:scale(1.18); }
+/* Firefox */
+input[type=range]::-moz-range-track {
+  height:clamp(5px,0.7vh,9px);
+  background:linear-gradient(90deg,rgba(0,245,255,0.35),rgba(0,245,255,0.08));
+  border:1px solid rgba(0,245,255,0.35);
+  border-radius:999px;
+  box-shadow:inset 0 0 6px rgba(0,0,0,0.45);
+}
+input[type=range]::-moz-range-progress {
+  height:clamp(5px,0.7vh,9px);
+  background:linear-gradient(90deg,#00f5ff,#9bf6ff);
+  border-radius:999px;
+}
+input[type=range]::-moz-range-thumb {
+  width:clamp(16px,2vh,26px);
+  height:clamp(16px,2vh,26px);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#9bf6ff,#00f5ff 55%,#006a80 100%);
+  border:2px solid #e6feff;
+  box-shadow:0 0 10px rgba(0,245,255,0.85),0 0 18px rgba(0,245,255,0.45),0 2px 4px rgba(0,0,0,0.5);
+  cursor:grab;
+}
+input[type=range]:active::-moz-range-thumb { cursor:grabbing; transform:scale(1.18); }
+input[type=range]:focus { outline:none; }
+
+/* Scene 1 — Dioda */
+.dioda-scene {
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  padding:0 6%;
+  width:100%;
+  height:100%;
+}
+.circuit-row {
+  background:rgba(0,18,48,0.72);
+  border:1px solid rgba(0,200,255,0.14);
+  border-radius:12px;
+  padding:2.5% 3%;
+  display:flex;
+  align-items:center;
+  gap:1.5%;
+  width:92%;
+  flex-shrink:0;
+  margin: 2vh 0;
+}
+.cct-lbl { font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.68vw,12px); color:rgba(255,255,255,0.48); width:10%; text-align:center; flex-shrink:0; }
+.cct-pole { width:8%; text-align:center; font-family:'Share Tech Mono',monospace; font-size:clamp(8px,0.72vw,13px); flex-shrink:0; }
+.cct-wire { flex:1; height:4px; border-radius:2px; position:relative; overflow:visible; }
+.cct-bulb {
+  width:clamp(28px,3.5vw,60px);
+  height:clamp(28px,3.5vw,60px);
+  border-radius:50%;
+  background:rgba(255,235,0,0.08);
+  border:2px solid rgba(255,220,0,0.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(14px,2vw,34px);
+  flex-shrink:0;
+  transition:all 0.45s;
+}
+.cct-bulb.on { background:rgba(255,235,0,0.38); border-color:#ffeb00; box-shadow:0 0 18px rgba(255,235,0,0.65),0 0 40px rgba(255,200,0,0.38); }
+.diode-sym { width:clamp(36px,4vw,70px); height:clamp(24px,3vw,50px); flex-shrink:0; }
+.diode-sym svg { width:100%; height:100%; }
+.cct-stat { font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.65vw,11px); width:8%; text-align:center; flex-shrink:0; }
+
+.volt-row { display:flex; align-items:center; gap:1.5vw; width:92%; flex-shrink:0; margin-top:1.5vh; padding:1vh 0; }
+
+/* Scene 2 — Transistor */
+.trans-scene {
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:2% 3%;
+  gap:0;
+  width:100%;
+  height:100%;
+}
+#tCanvas {
+  width:80%;
+  flex:1;
+  min-height:0;
+  background:rgba(0,18,45,0.55);
+  border:1px solid rgba(0,200,255,0.18);
+  border-radius:12px;
+  margin: 1.5vh 0;
+}
+.trans-ctrl { display:flex; align-items:center; gap:1.5vw; width:84%; flex-shrink:0; margin-bottom:1.5vh; padding:1vh 0; }
+.trans-info { display:flex; gap:2%; flex-shrink:0; }
+.info-pill {
+  background:rgba(0,40,10,0.6);
+  border:1px solid rgba(0,230,118,0.28);
+  border-radius:8px;
+  padding:0.8vh 1.5vw;
+  font-family:'Share Tech Mono',monospace;
+  font-size:clamp(7px,0.68vw,12px);
+  color:#39ff14;
+}
+.info-pill.warm { background:rgba(40,18,0,0.6); border-color:rgba(255,171,0,0.28); color:#ffab00; }
+.info-pill.cool { background:rgba(0,18,55,0.6); border-color:rgba(0,200,255,0.28); color:#00c8ff; }
+
+/* Lab controls */
+.lab-ctrl {
+  flex-shrink:0;
+  border-top:1px solid rgba(0,200,255,0.14);
+  padding:1.2vh 2vw;
+  display:flex;
+  align-items:center;
+  gap:1.2vw;
+  background:rgba(0,0,0,0.38);
+}
+.ctrl-btn {
+  background:linear-gradient(135deg,#004499,#0066ff);
+  border:none;
+  border-radius:8px;
+  padding:1vh 2vw;
+  font-family:'Exo 2',sans-serif;
+  font-size:clamp(8px,0.75vw,14px);
+  font-weight:600;
+  color:white;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:4%;
+  transition:all 0.18s;
+  white-space:nowrap;
+}
+.ctrl-btn:hover { transform:translateY(-2px); box-shadow:0 5px 16px rgba(0,100,255,0.45); }
+.ctrl-btn.rst { background:linear-gradient(135deg,#880000,#cc1100); }
+.ctrl-btn.rst:hover { box-shadow:0 5px 16px rgba(200,30,0,0.45); }
+.ctrl-btn.alz { background:linear-gradient(135deg,#005533,#00bb77); }
+.ctrl-btn.alz:hover { box-shadow:0 5px 16px rgba(0,180,90,0.45); }
+.sim-st {
+  font-family:'Share Tech Mono',monospace;
+  font-size:clamp(7px,0.68vw,12px);
+  color:rgba(255,255,255,0.38);
+  padding:0.8vh 1.5vw;
+  background:rgba(0,0,0,0.3);
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,0.07);
+  margin-left:auto;
+}
+
+/* Lab right */
+.lab-right {
+  width:24%;
+  border-left:1px solid rgba(0,200,255,0.14);
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+  overflow:hidden;
+}
+.ana-panel { flex:1; overflow-y:auto; padding:1.5%; display:flex; flex-direction:column; gap:1vh; }
+.ana-card {
+  background:rgba(0,28,58,0.62);
+  border:1px solid rgba(0,200,255,0.1);
+  border-radius:8px;
+  padding:3% 4%;
+}
+.ana-card h5 { font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.62vw,11px); color:#00c8ff; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:2%; }
+.ana-card p { font-size:clamp(7px,0.7vw,12px); color:rgba(255,255,255,0.62); line-height:1.6; white-space:pre-line; }
+.ind-row { display:flex; align-items:center; gap:2%; padding:1.2% 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+.ind-lbl { font-size:clamp(6px,0.62vw,11px); color:rgba(255,255,255,0.45); width:45%; }
+.ind-v { font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.65vw,12px); font-weight:700; }
+.ind-bw { flex:1; height:4px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden; }
+.ind-bf { height:100%; border-radius:2px; transition:width 0.8s ease; }
+.ana-res {
+  background:rgba(0,180,80,0.07);
+  border:1px solid rgba(0,180,80,0.18);
+  border-radius:8px;
+  padding:3% 4%;
+  display:none;
+}
+.ana-res.show { display:block; animation:fadeIn 0.45s ease; }
+.ana-res h5 { font-family:'Share Tech Mono',monospace; font-size:clamp(7px,0.62vw,11px); color:#39ff14; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:2%; }
+.ana-res p { font-size:clamp(7px,0.7vw,12px); color:rgba(255,255,255,0.78); line-height:1.65; white-space:pre-line; }
+.conc-card { display:none; }
+.conc-card.show { display:block; }
+
+/* ============================================================
+   REFLEKSI
+   ============================================================ */
+#refleksi { background:#f0f8ff; }
+.refl-body { flex:1; overflow:hidden; display:flex; flex-direction:column; padding:1.5vh 3vw 2vh; gap:1.2vh; min-height:0; }
+.quiz-prog { display:flex; align-items:center; gap:1.5vw; flex-shrink:0; }
+.prog-bar-w { flex:1; height:6px; background:rgba(0,102,255,0.1); border-radius:4px; overflow:hidden; }
+.prog-bar { height:100%; background:linear-gradient(90deg,#0066ff,#00c8ff); border-radius:4px; transition:width 0.45s ease; }
+.quiz-ctr { font-family:'Orbitron',monospace; font-size:clamp(9px,0.82vw,14px); color:#0066ff; font-weight:700; white-space:nowrap; }
+.quiz-sc { font-family:'Share Tech Mono',monospace; font-size:clamp(8px,0.72vw,13px); color:#4a6fa5; white-space:nowrap; }
+
+.quiz-card {
+  flex:1;
+  background:white;
+  border-radius:14px;
+  padding:2vh 2.5vw;
+  box-shadow:0 4px 20px rgba(0,0,0,0.08);
+  display:grid;
+  grid-template-rows:auto 1fr auto auto;
+  gap:1.2vh;
+  border:1px solid rgba(0,102,255,0.1);
+  min-height:0;
+  overflow:hidden;
+}
+.quiz-q {
+  font-size:clamp(11px,1.15vw,20px);
+  font-weight:600;
+  color:#0a1628;
+  line-height:1.45;
+  display:flex;
+  align-items:flex-start;
+  gap:0.6vw;
+}
+.quiz-q .q-num {
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:clamp(24px,2.2vw,38px);
+  height:clamp(24px,2.2vw,38px);
+  padding:0 0.5vw;
+  background:linear-gradient(135deg,#0066ff,#00c8ff);
+  color:white;
+  border-radius:8px;
+  font-family:'Orbitron',monospace;
+  font-size:clamp(10px,0.95vw,16px);
+  font-weight:800;
+  box-shadow:0 2px 8px rgba(0,102,255,0.35);
+}
+.quiz-opts {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:1vh 1.2vw;
+  min-height:0;
+  overflow:hidden;
+}
+.quiz-opt {
+  background:#f8faff;
+  border:2px solid rgba(0,102,255,0.14);
+  border-radius:10px;
+  padding:0.8vh 1.2vw;
+  cursor:pointer;
+  font-size:clamp(8px,0.85vw,14px);
+  color:#1e3a5f;
+  display:flex;
+  align-items:center;
+  gap:0.8vw;
+  transition:all 0.18s;
+  text-align:left;
+  line-height:1.35;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.quiz-opt:hover { border-color:#0066ff; background:rgba(0,102,255,0.05); transform:translateY(-2px); }
+.quiz-opt.correct { border-color:#00e676; background:rgba(0,230,118,0.1); color:#006620; }
+.quiz-opt.wrong { border-color:#ff1744; background:rgba(255,23,68,0.07); color:#b71c1c; }
+.quiz-opt.disabled { pointer-events:none; }
+.opt-lt {
+  width:clamp(18px,1.7vw,30px);
+  height:clamp(18px,1.7vw,30px);
+  background:rgba(0,102,255,0.1);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Orbitron',monospace;
+  font-size:clamp(7px,0.68vw,12px);
+  font-weight:700;
+  color:#0066ff;
+  flex-shrink:0;
+}
+.quiz-fb {
+  background:rgba(0,102,255,0.05);
+  border:1px solid rgba(0,102,255,0.14);
+  border-radius:8px;
+  padding:0.9vh 1.2vw;
+  font-size:clamp(8px,0.78vw,13px);
+  color:#1e3a5f;
+  line-height:1.4;
+  max-height:7.5vh;
+  overflow:auto;
+  display:none;
+}
+.quiz-fb.show { display:block; animation:fadeIn 0.28s ease; }
+.quiz-nav { display:flex; justify-content:flex-end; align-items:center; min-height:clamp(28px,4vh,44px); }
+.btn-next {
+  background:linear-gradient(135deg,#0066ff,#00c8ff);
+  border:none;
+  border-radius:10px;
+  padding:0.9vh 2.4vw;
+  font-family:'Exo 2',sans-serif;
+  font-size:clamp(9px,0.82vw,14px);
+  font-weight:700;
+  color:white;
+  cursor:pointer;
+  transition:all 0.18s;
+}
+.btn-next:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,102,255,0.4); }
+
+/* Score */
+.score-scr { display:none; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:2vh; }
+.score-scr.show { display:flex; animation:fadeIn 0.55s ease; }
+.score-circle {
+  width:clamp(100px,16vmin,220px);
+  height:clamp(100px,16vmin,220px);
+  border-radius:50%;
+  background:linear-gradient(135deg,#0066ff,#00c8ff);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 45px rgba(0,102,255,0.45),0 0 90px rgba(0,200,255,0.18);
+  animation:scaleIn 0.75s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes scaleIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+.score-num { font-family:'Orbitron',monospace; font-size:clamp(28px,4vw,72px); font-weight:900; color:white; }
+.score-of { font-size:clamp(8px,0.8vw,14px); color:rgba(255,255,255,0.68); }
+.score-title { font-family:'Orbitron',monospace; font-size:clamp(16px,1.8vw,34px); font-weight:900; color:#0a1628; }
+.score-desc { font-size:clamp(9px,0.88vw,16px); color:#4a6fa5; text-align:center; max-width:55%; line-height:1.6; }
+.score-acts { display:flex; gap:2vw; }
+.btn-redo {
+  background:white;
+  border:2px solid #0066ff;
+  border-radius:10px;
+  padding:1.2vh 3vw;
+  font-family:'Exo 2',sans-serif;
+  font-size:clamp(9px,0.82vw,15px);
+  font-weight:700;
+  color:#0066ff;
+  cursor:pointer;
+  transition:all 0.18s;
+}
+.btn-redo:hover { background:rgba(0,102,255,0.06); }
+
+/* scrollbar */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(0,200,255,0.28); border-radius:2px; }
+
+/* page transition */
+.pt { animation:pageIn 0.45s cubic-bezier(0.34,1.2,0.64,1); }
+@keyframes pageIn { from{opacity:0;transform:scale(0.972)} to{opacity:1;transform:scale(1)} }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SPLASH
+═══════════════════════════════════════════════ -->
+<div class="page active" id="splash">
+  <canvas id="splashCanvas"></canvas>
+
+  <!-- floating symbols -->
+  <div class="f-sym" style="top:9%;left:5%;font-size:clamp(14px,2vw,36px);--r:15deg;animation-duration:4s;color:#00f5ff;">⬡</div>
+  <div class="f-sym" style="top:13%;right:7%;font-size:clamp(12px,1.6vw,28px);--r:-10deg;animation-duration:5.2s;color:#ffea00;">◈</div>
+  <div class="f-sym" style="bottom:18%;left:6%;font-size:clamp(13px,1.8vw,32px);--r:22deg;animation-duration:3.8s;color:#7c3aed;">⬟</div>
+  <div class="f-sym" style="bottom:12%;right:5%;font-size:clamp(10px,1.3vw,22px);animation-duration:4.6s;color:#0066ff;">▣</div>
+
+  <div class="splash-badge">⚡ Laboratorium Maya Digital · SMA ⚡</div>
+
+  <div class="splash-atom">
+    <div class="nucleus"></div>
+    <div class="orbit o1"><div class="electron"></div></div>
+    <div class="orbit o2"><div class="electron" style="top:auto;bottom:-5.5%;"></div></div>
+    <div class="orbit o3"><div class="electron"></div></div>
+  </div>
+
+  <div class="splash-title">Lab Maya<br><span>Semikonduktor</span></div>
+  <div class="splash-sub">Teori Dasar Digital · Elektronika Modern</div>
+
+  <div class="splash-chips">
+    <div class="chip-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v2M15 1v2M9 21v2M15 21v2M1 9h2M1 15h2M21 9h2M21 15h2"/></svg>
+      CHIP
+    </div>
+    <div class="chip-icon" style="color:#ffea00;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      DIODA
+    </div>
+    <div class="chip-icon" style="color:#7c3aed;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      TRANSISTOR
+    </div>
+    <div class="chip-icon" style="color:#0066ff;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      SINYAL
+    </div>
+  </div>
+
+  <button class="btn-mulai" onclick="go('menu')">▶ &nbsp;Mulai Belajar</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MENU
+═══════════════════════════════════════════════ -->
+<div class="page" id="menu">
+  <div class="menu-bg">
+    <div class="blob" style="width:35%;height:55%;background:#0066ff;top:-12%;right:-6%;"></div>
+    <div class="blob" style="width:28%;height:42%;background:#00c8ff;bottom:-8%;left:-6%;"></div>
+    <div class="blob" style="width:22%;height:32%;background:#7c3aed;top:42%;right:22%;"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="menu-header">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v2M15 1v2M9 21v2M15 21v2M1 9h2M1 15h2M21 9h2M21 15h2"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>Lab Maya Semikonduktor</h1>
+      <p>TEORI DASAR DIGITAL · ELEKTRONIKA</p>
+    </div>
+    <div class="header-line"></div>
+    <div class="header-ver">v2.0 · SMA</div>
+  </div>
+
+  <!-- Body -->
+  <div class="menu-body">
+    <!-- Left -->
+    <div class="menu-left">
+      <div class="welcome-title">Selamat Datang di<br><span>Lab Digital</span><br>Interaktif</div>
+      <div class="welcome-desc">Pelajari konsep semikonduktor melalui simulasi laboratorium maya yang interaktif dan menarik. Eksperimen virtual dengan komponen elektronika nyata!</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">4</div><div class="stat-lbl">Simulasi</div></div>
+        <div class="stat-card"><div class="stat-num">7</div><div class="stat-lbl">Materi</div></div>
+        <div class="stat-card"><div class="stat-num">10</div><div class="stat-lbl">Soal Quiz</div></div>
+      </div>
+    </div>
+
+    <!-- Center: chip -->
+    <div class="menu-center">
+      <div class="chip-3d-wrap">
+        <div class="chip-body">
+          <div class="cc on"></div><div class="cc"></div><div class="cc on"></div><div class="cc"></div>
+          <div class="cc"></div><div class="cc on"></div><div class="cc"></div><div class="cc on"></div>
+          <div class="cc on"></div><div class="cc"></div><div class="cc on"></div><div class="cc"></div>
+          <div class="cc"></div><div class="cc on"></div><div class="cc"></div><div class="cc on"></div>
+        </div>
+        <!-- Pins (left) -->
+        <div class="pin" style="left:14%;width:8%;height:2.5%;top:30%;"></div>
+        <div class="pin" style="left:14%;width:8%;height:2.5%;top:44%;"></div>
+        <div class="pin" style="left:14%;width:8%;height:2.5%;top:58%;"></div>
+        <!-- Pins (right) -->
+        <div class="pin" style="right:14%;width:8%;height:2.5%;top:30%;"></div>
+        <div class="pin" style="right:14%;width:8%;height:2.5%;top:44%;"></div>
+        <div class="pin" style="right:14%;width:8%;height:2.5%;top:58%;"></div>
+        <!-- Pins (top) -->
+        <div class="pin" style="top:14%;height:8%;width:2.5%;left:30%;"></div>
+        <div class="pin" style="top:14%;height:8%;width:2.5%;left:44%;"></div>
+        <div class="pin" style="top:14%;height:8%;width:2.5%;left:58%;"></div>
+        <!-- Pins (bottom) -->
+        <div class="pin" style="bottom:14%;height:8%;width:2.5%;left:30%;"></div>
+        <div class="pin" style="bottom:14%;height:8%;width:2.5%;left:44%;"></div>
+        <div class="pin" style="bottom:14%;height:8%;width:2.5%;left:58%;"></div>
+      </div>
+    </div>
+
+    <!-- Right: nav -->
+    <div class="menu-right">
+      <div class="nav-label">— Navigasi Utama —</div>
+      <div class="nav-grid">
+        <div class="nav-card hero" style="--accent:#10b981;--icon-bg:rgba(16,185,129,0.12);" onclick="go('tujuan')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+          <div class="hero-text">
+            <h3>🎯 Tujuan Pembelajaran</h3>
+            <p>Capaian pembelajaran yang akan dicapai melalui modul semikonduktor ini</p>
+          </div>
+          <div class="nav-arrow"><svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="nav-card" style="--accent:#0066ff;--icon-bg:rgba(0,102,255,0.1);" onclick="go('materi')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <h3>📖 Materi</h3>
+          <p>Pelajari konsep semikonduktor, dioda, transistor, dan komponen elektronika dasar</p>
+          <div class="nav-arrow"><svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="nav-card" style="--accent:#7c3aed;--icon-bg:rgba(124,58,237,0.1);" onclick="go('panduan')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+          <h3>🗒️ Panduan</h3>
+          <p>Cara menggunakan laboratorium maya dan panduan langkah demi langkah</p>
+          <div class="nav-arrow"><svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="nav-card" style="--accent:#00c8ff;--icon-bg:rgba(0,200,255,0.1);" onclick="go('lab')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00c8ff" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v11m0 0a5 5 0 0 0 5 5m-5-5a5 5 0 0 1-5 5m10-5v3M7 21h10"/></svg></div>
+          <h3>🔬 Lab Maya</h3>
+          <p>Eksperimen interaktif dengan simulasi komponen semikonduktor digital</p>
+          <div class="nav-arrow"><svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#00c8ff" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="nav-card" style="--accent:#ff6b2b;--icon-bg:rgba(255,107,43,0.1);" onclick="go('refleksi')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6b2b" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h3>✅ Refleksi</h3>
+          <p>Uji pemahamanmu tentang semikonduktor dan komponen elektronika dasar</p>
+          <div class="nav-arrow"><svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#ff6b2b" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TUJUAN PEMBELAJARAN
+═══════════════════════════════════════════════ -->
+<div class="page inner-page" id="tujuan">
+  <div class="page-hdr">
+    <button class="btn-back" onclick="go('menu')">← Kembali</button>
+    <div><div class="hdr-title">🎯 Tujuan Pembelajaran</div><div class="hdr-sub">Capaian Pembelajaran Modul Semikonduktor</div></div>
+  </div>
+  <div class="panduan-body">
+    <div class="panduan-steps">
+      <div class="step-card" style="animation-delay:0.05s"><div class="step-num">1</div><div><h4>Memahami Konsep Semikonduktor</h4><p>Menjelaskan pengertian semikonduktor dan membedakannya dengan material konduktor maupun isolator berdasarkan sifat listriknya.</p></div></div>
+      <div class="step-card" style="animation-delay:0.12s"><div class="step-num">2</div><div><h4>Mengidentifikasi Material Semikonduktor</h4><p>Mengidentifikasi material semikonduktor seperti silikon dan germanium beserta karakteristik dan penggunaannya dalam elektronika.</p></div></div>
+      <div class="step-card" style="animation-delay:0.19s"><div class="step-num">3</div><div><h4>Menganalisis Prinsip Kerja Dioda</h4><p>Menganalisis prinsip kerja dioda pada kondisi bias maju (forward) dan bias mundur (reverse) serta penerapannya sebagai penyearah.</p></div></div>
+      <div class="step-card" style="animation-delay:0.26s"><div class="step-num">4</div><div><h4>Memahami Prinsip Kerja Transistor</h4><p>Memahami prinsip kerja transistor sebagai saklar dan penguat (amplifier) serta hubungan arus base dengan arus kolektor.</p></div></div>
+      <div class="step-card" style="animation-delay:0.33s"><div class="step-num">5</div><div><h4>Bereksperimen dengan Lab Maya</h4><p>Melakukan eksperimen virtual pada simulasi perbandingan material, dioda, dan transistor untuk memverifikasi konsep teoritis.</p></div></div>
+      <div class="step-card" style="animation-delay:0.40s"><div class="step-num">6</div><div><h4>Menganalisis Penerapan Semikonduktor</h4><p>Menganalisis penerapan komponen semikonduktor dalam perangkat elektronik sehari-hari seperti smartphone, komputer, dan televisi.</p></div></div>
+    </div>
+    <div class="panduan-tips">
+      <div class="tip-card"><h4>🎓 Capaian Akhir</h4><p>Setelah menyelesaikan modul ini, kamu akan memahami fondasi elektronika digital modern dan cara kerja komponen semikonduktor dari tingkat dasar.</p></div>
+      <div class="tip-card"><h4>📚 Kompetensi Dasar</h4><ul><li>Konsep material semikonduktor</li><li>Karakteristik dioda & transistor</li><li>Analisis rangkaian dasar</li><li>Keterampilan eksperimen virtual</li></ul></div>
+      <div class="tip-card"><h4>🚀 Alur Belajar</h4><p>Mulai dari <strong>Materi</strong> → lanjut <strong>Panduan</strong> → praktik di <strong>Lab Maya</strong> → akhiri dengan <strong>Refleksi</strong>.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MATERI
+═══════════════════════════════════════════════ -->
+<div class="page inner-page" id="materi">
+  <div class="page-hdr">
+    <button class="btn-back" onclick="go('menu')">← Kembali</button>
+    <div><div class="hdr-title">📚 Materi Semikonduktor</div><div class="hdr-sub">Teori Dasar Digital · Elektronika</div></div>
+  </div>
+  <div class="materi-body">
+    <div class="materi-sidebar">
+      <div class="sb-top">Topik Materi</div>
+      <div class="sb-item active" onclick="showMs(0,this)"><div class="sb-dot"></div>Pengertian Semikonduktor</div>
+      <div class="sb-item" onclick="showMs(1,this)"><div class="sb-dot"></div>Konduktor vs Isolator vs Semikonduktor</div>
+      <div class="sb-item" onclick="showMs(2,this)"><div class="sb-dot"></div>Karakteristik Bahan</div>
+      <div class="sb-item" onclick="showMs(3,this)"><div class="sb-dot"></div>Bahan Semikonduktor</div>
+      <div class="sb-item" onclick="showMs(4,this)"><div class="sb-dot"></div>Fungsi dalam Elektronika</div>
+      <div class="sb-item" onclick="showMs(5,this)"><div class="sb-dot"></div>Dioda & Transistor</div>
+      <div class="sb-item" onclick="showMs(6,this)"><div class="sb-dot"></div>Penerapan Sehari-hari</div>
+    </div>
+    <div class="materi-content">
+
+      <div class="ms show" id="ms0">
+        <div class="mc"><h3>⚛️ Pengertian Semikonduktor</h3><p>Semikonduktor adalah bahan yang memiliki konduktivitas listrik antara konduktor (penghantar) dan isolator (penghambat). Konduktivitasnya dapat dikendalikan melalui suhu, cahaya, atau penambahan zat asing (doping).</p></div>
+        <div class="mc"><h3>🔑 Konsep Kunci</h3><ul><li>Tidak sepenuhnya menghantarkan atau menghambat arus listrik</li><li>Konduktivitasnya bersifat variabel dan dapat dikontrol</li><li>Menjadi bahan ideal untuk komponen elektronik modern</li><li>Dasar dari hampir semua perangkat elektronik saat ini</li></ul></div>
+        <div class="mc" style="background:linear-gradient(135deg,#001835,#002d6b);border-color:rgba(0,200,255,0.28);"><h3 style="color:#00c8ff;">💡 Tahukah Kamu?</h3><p style="color:rgba(255,255,255,0.72);">Penemuan transistor berbasis semikonduktor pada 1947 oleh Bell Labs merevolusi elektronika dan menjadi fondasi komputer modern!</p></div>
+      </div>
+
+      <div class="ms" id="ms1">
+        <div class="mc"><h3>⚖️ Perbandingan Bahan</h3><p>Berdasarkan kemampuan menghantarkan arus listrik:</p>
+          <div class="cmp-grid">
+            <div class="cmp-item" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1px solid #ff9800;"><h4 style="color:#e65100;">⚡ Konduktor</h4><div class="cmp-bar" style="background:linear-gradient(90deg,#ff9800,#ff5722);width:95%;"></div><p>Menghantarkan sangat baik. Contoh: tembaga, perak, emas</p></div>
+            <div class="cmp-item" style="background:linear-gradient(135deg,#fce4ec,#f8bbd9);border:1px solid #e91e63;"><h4 style="color:#880e4f;">🚫 Isolator</h4><div class="cmp-bar" style="background:linear-gradient(90deg,#e91e63,#880e4f);width:5%;"></div><p>Tidak menghantarkan arus. Contoh: karet, plastik, kaca</p></div>
+            <div class="cmp-item" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);border:1px solid #2196f3;"><h4 style="color:#0d47a1;">🔬 Semikonduktor</h4><div class="cmp-bar" style="background:linear-gradient(90deg,#2196f3,#00bcd4);width:50%;"></div><p>Di antara keduanya, dapat dikendalikan. Contoh: Si, Ge</p></div>
+          </div>
+        </div>
+        <div class="mc"><h3>📊 Diagram Pita Energi</h3>
+          <div class="band-diag">
+            <div class="band-col"><div class="band-lbl">KONDUKTOR</div><div class="band-c" style="background:rgba(255,152,0,0.6);border:1px solid #ff9800;"></div><div class="band-gap">✕ overlap</div><div class="band-v" style="background:rgba(255,87,34,0.4);border:1px solid #ff5722;"></div></div>
+            <div class="band-col"><div class="band-lbl">SEMIKONDUKTOR</div><div class="band-c" style="background:rgba(33,150,243,0.6);border:1px solid #2196f3;"></div><div class="band-gap" style="border:1px dashed rgba(0,200,255,0.3);color:#00c8ff;">Gap kecil (~1eV)</div><div class="band-v" style="background:rgba(0,188,212,0.4);border:1px solid #00bcd4;"></div></div>
+            <div class="band-col"><div class="band-lbl">ISOLATOR</div><div class="band-c" style="background:rgba(233,30,99,0.6);border:1px solid #e91e63;"></div><div class="band-gap" style="border:1px dashed rgba(255,255,255,0.1);">Gap besar (&gt;5eV)</div><div class="band-v" style="background:rgba(136,14,79,0.4);border:1px solid #880e4f;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ms" id="ms2">
+        <div class="mc"><h3>🔬 Karakteristik Utama</h3><ul><li><strong>Resistivitas menengah:</strong> antara 10⁻⁴ hingga 10⁴ Ω·m</li><li><strong>Efek suhu negatif:</strong> resistansi menurun saat suhu naik</li><li><strong>Sensitif cahaya:</strong> beberapa merespons terhadap foton</li><li><strong>Doping:</strong> penambahan impuritas mengubah sifat listrik secara drastis</li></ul></div>
+        <div class="mc"><h3>⚗️ Jenis Semikonduktor</h3>
+          <div class="duo-grid">
+            <div class="duo-item" style="background:#f3e5f5;border:1px solid #9c27b0;"><h4 style="color:#6a1b9a;font-size:clamp(8px,0.82vw,14px);margin-bottom:2%;">Tipe-N (Negatif)</h4><p style="font-size:clamp(7px,0.72vw,12px);color:#4a148c;">Didoping atom donor (fosfor, arsenik). Pembawa: elektron bebas.</p></div>
+            <div class="duo-item" style="background:#fce4ec;border:1px solid #e91e63;"><h4 style="color:#880e4f;font-size:clamp(8px,0.82vw,14px);margin-bottom:2%;">Tipe-P (Positif)</h4><p style="font-size:clamp(7px,0.72vw,12px);color:#4a0e2b;">Didoping atom akseptor (boron). Pembawa: hole (muatan positif).</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ms" id="ms3">
+        <div class="mc"><h3>🧪 Bahan Semikonduktor Utama</h3>
+          <div class="duo-grid">
+            <div class="duo-item" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border:1px solid #4caf50;">
+              <h4 style="font-size:clamp(10px,1vw,18px);color:#1b5e20;margin-bottom:2%;">Silicon (Si)</h4>
+              <p style="font-size:clamp(7px,0.72vw,12px);color:#2e7d32;">No. atom: 14 · Band gap: 1.1 eV<br>Paling umum, stabil, berlimpah di alam.</p>
+              <div class="tag-row"><div class="tag" style="background:#c8e6c9;border-color:#4caf50;color:#1b5e20;">IC</div><div class="tag" style="background:#c8e6c9;border-color:#4caf50;color:#1b5e20;">Transistor</div><div class="tag" style="background:#c8e6c9;border-color:#4caf50;color:#1b5e20;">Solar Cell</div></div>
+            </div>
+            <div class="duo-item" style="background:linear-gradient(135deg,#fffde7,#fff9c4);border:1px solid #ffc107;">
+              <h4 style="font-size:clamp(10px,1vw,18px);color:#e65100;margin-bottom:2%;">Germanium (Ge)</h4>
+              <p style="font-size:clamp(7px,0.72vw,12px);color:#bf360c;">No. atom: 32 · Band gap: 0.67 eV<br>Digunakan pada transistor generasi awal.</p>
+              <div class="tag-row"><div class="tag" style="background:#fff9c4;border-color:#ffc107;color:#e65100;">Dioda</div><div class="tag" style="background:#fff9c4;border-color:#ffc107;color:#e65100;">RF Circuit</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="mc"><h3>🌍 Semikonduktor Majemuk</h3><div class="tag-row"><div class="tag">GaAs</div><div class="tag">InP</div><div class="tag">SiC</div><div class="tag">GaN</div></div></div>
+      </div>
+
+      <div class="ms" id="ms4">
+        <div class="mc"><h3>🔧 Fungsi dalam Elektronika</h3><ul><li>Bahan dasar komponen aktif (transistor, dioda, IC)</li><li>Memungkinkan kontrol arus listrik dengan presisi tinggi</li><li>Saklar elektronik berkecepatan sangat tinggi</li><li>Dasar prosesor komputer dan memori digital</li><li>Mengubah cahaya ↔ listrik (solar cell, LED)</li></ul></div>
+        <div class="mc" style="background:linear-gradient(135deg,#e8eaf6,#c5cae9);border-color:#3f51b5;"><h3 style="color:#1a237e;">⚡ Mengapa Penting?</h3><p style="color:#283593;">Hukum Moore: jumlah transistor dalam chip berlipat ganda setiap ~2 tahun. Chip modern mengandung miliaran transistor berukuran nanometer — semuanya berbasis semikonduktor!</p></div>
+      </div>
+
+      <div class="ms" id="ms5">
+        <div class="mc"><h3>➡️ Dioda</h3><p>Komponen semikonduktor dua terminal — hanya mengizinkan arus mengalir satu arah. Terbuat dari sambungan P-N.</p>
+          <div class="duo-grid" style="margin-top:1.5vh;">
+            <div class="duo-item" style="background:#e3f2fd;border:1px solid #2196f3;"><h4 style="color:#0d47a1;font-size:clamp(8px,0.8vw,14px);margin-bottom:1%;">Forward Bias ✓</h4><p style="font-size:clamp(7px,0.72vw,12px);color:#1565c0;">+ ke anoda, − ke katoda → arus mengalir → dioda ON</p></div>
+            <div class="duo-item" style="background:#fce4ec;border:1px solid #e91e63;"><h4 style="color:#880e4f;font-size:clamp(8px,0.8vw,14px);margin-bottom:1%;">Reverse Bias ✕</h4><p style="font-size:clamp(7px,0.72vw,12px);color:#ad1457;">− ke anoda, + ke katoda → arus terhambat → dioda OFF</p></div>
+          </div>
+        </div>
+        <div class="mc"><h3>📡 Transistor</h3><p>Komponen semikonduktor tiga terminal (basis, emitor, kolektor) — berfungsi sebagai penguat sinyal atau saklar elektronik.</p>
+          <div class="duo-grid" style="margin-top:1.5vh;">
+            <div class="duo-item" style="background:#f3e5f5;border:1px solid #9c27b0;"><h4 style="color:#4a148c;font-size:clamp(8px,0.8vw,14px);margin-bottom:1%;">BJT (Bipolar Junction)</h4><p style="font-size:clamp(7px,0.72vw,12px);color:#6a1b9a;">Arus basis mengontrol arus kolektor. Tipe NPN & PNP.</p></div>
+            <div class="duo-item" style="background:#e8f5e9;border:1px solid #4caf50;"><h4 style="color:#1b5e20;font-size:clamp(8px,0.8vw,14px);margin-bottom:1%;">MOSFET</h4><p style="font-size:clamp(7px,0.72vw,12px);color:#2e7d32;">Tegangan gerbang mengontrol arus. Dominan di digital modern.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ms" id="ms6">
+        <div class="mc"><h3>🌐 Penerapan Sehari-hari</h3>
+          <div class="app-grid">
+            <div class="app-item"><div class="app-em">💻</div><div class="app-t">Komputer & HP</div><div class="app-s">Prosesor, RAM, storage</div></div>
+            <div class="app-item"><div class="app-em">📱</div><div class="app-t">Gadget</div><div class="app-s">Sensor, layar sentuh, kamera</div></div>
+            <div class="app-item"><div class="app-em">🌞</div><div class="app-t">Solar Panel</div><div class="app-s">Energi terbarukan</div></div>
+            <div class="app-item"><div class="app-em">💡</div><div class="app-t">LED</div><div class="app-s">Lampu hemat energi</div></div>
+            <div class="app-item"><div class="app-em">🚗</div><div class="app-t">Otomotif</div><div class="app-s">ECU, sensor, EV</div></div>
+            <div class="app-item"><div class="app-em">🏥</div><div class="app-t">Medis</div><div class="app-s">Alat diagnostik, monitor</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- materi-content -->
+  </div><!-- materi-body -->
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PANDUAN
+═══════════════════════════════════════════════ -->
+<div class="page inner-page" id="panduan">
+  <div class="page-hdr">
+    <button class="btn-back" onclick="go('menu')">← Kembali</button>
+    <div><div class="hdr-title">🗒️ Panduan Lab Maya</div><div class="hdr-sub">Cara Menggunakan Laboratorium Maya Semikonduktor</div></div>
+  </div>
+  <div class="panduan-body">
+    <div class="panduan-steps">
+      <div class="step-card" style="animation-delay:0.05s"><div class="step-num">1</div><div><h4>Buka Halaman Lab Maya</h4><p>Dari menu utama, klik tombol "🔬 Lab Maya" untuk masuk ke laboratorium virtual interaktif.</p></div></div>
+      <div class="step-card" style="animation-delay:0.12s"><div class="step-num">2</div><div><h4>Pilih Simulasi</h4><p>Di panel kiri atau tab atas, pilih simulasi: Perbandingan Material, Dioda, atau Transistor.</p></div></div>
+      <div class="step-card" style="animation-delay:0.19s"><div class="step-num">3</div><div><h4>Atur Kondisi Simulasi</h4><p>Gunakan slider dan tombol kontrol di bawah untuk mengatur parameter — suhu, tegangan, atau arus basis.</p></div></div>
+      <div class="step-card" style="animation-delay:0.26s"><div class="step-num">4</div><div><h4>Jalankan Simulasi</h4><p>Klik "▶ Jalankan Simulasi". Amati animasi arus, lampu yang menyala/mati, dan perubahan komponen.</p></div></div>
+      <div class="step-card" style="animation-delay:0.33s"><div class="step-num">5</div><div><h4>Amati Hasil Visual</h4><p>Perhatikan aliran elektron, indikator lampu, dan perubahan warna komponen yang mencerminkan konsep nyata.</p></div></div>
+      <div class="step-card" style="animation-delay:0.40s"><div class="step-num">6</div><div><h4>Tampilkan Analisis</h4><p>Klik "📊 Tampilkan Analisis" di panel kanan untuk membaca penjelasan ilmiah hasil eksperimen.</p></div></div>
+      <div class="step-card" style="animation-delay:0.47s"><div class="step-num">7</div><div><h4>Reset & Ulangi</h4><p>Klik "🔄 Reset" lalu ubah variabel berbeda untuk membandingkan hasil dengan kondisi lain.</p></div></div>
+    </div>
+    <div class="panduan-tips">
+      <div class="tip-card"><h4>💡 Tips Belajar</h4><ul><li>Baca materi dahulu sebelum simulasi</li><li>Coba semua kondisi yang tersedia</li><li>Perhatikan perbedaan forward vs reverse bias</li><li>Amati pengaruh arus base pada transistor</li><li>Catat hasil untuk bahan refleksi</li></ul></div>
+      <div class="tip-card"><h4>⚡ Aktivitas</h4><ul><li>🔬 Perbandingan Konduktor / Isolator / Semikonduktor</li><li>➡️ Simulasi Dioda</li><li>⚡ Transistor sebagai Saklar</li></ul></div>
+      <div class="tip-card"><h4>✅ Setelah Lab</h4><p>Selesaikan soal Refleksi untuk menguji pemahamanmu. Target skor ≥ 70 untuk lulus!</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     LAB MAYA
+═══════════════════════════════════════════════ -->
+<div class="page" id="lab">
+  <div class="scan-line"></div>
+  <div class="lab-hdr">
+    <div><div class="lab-title">⚡ LABORATORIUM MAYA DIGITAL</div><div class="lab-crumb">SEMIKONDUKTOR · SIMULASI INTERAKTIF</div></div>
+    <div class="lab-tabs">
+      <div class="lab-tab active" onclick="selSim(0,this)">Perbandingan Material</div>
+      <div class="lab-tab" onclick="selSim(1,this)">Dioda</div>
+      <div class="lab-tab" onclick="selSim(2,this)">Transistor</div>
+    </div>
+    <button class="btn-home-lab" onclick="go('menu')">⌂ Menu</button>
+  </div>
+  <div class="lab-body">
+
+    <!-- Left panel -->
+    <div class="lab-left">
+      <div class="panel-ttl">📋 Daftar Simulasi</div>
+      <div class="sim-list">
+        <div class="sim-item on" id="si0" onclick="selSimItem(0)">
+          <h4>🔬 Perbandingan Material</h4>
+          <p>Bandingkan konduktor, isolator, dan semikonduktor secara visual melalui aliran arus</p>
+          <span class="sim-badge">DASAR</span>
+        </div>
+        <div class="sim-item" id="si1" onclick="selSimItem(1)">
+          <h4>➡️ Simulasi Dioda</h4>
+          <p>Perilaku dioda pada kondisi forward bias dan reverse bias</p>
+          <span class="sim-badge">MENENGAH</span>
+        </div>
+        <div class="sim-item" id="si2" onclick="selSimItem(2)">
+          <h4>⚡ Transistor Saklar</h4>
+          <p>Transistor NPN sebagai saklar elektronik dengan arus base</p>
+          <span class="sim-badge">LANJUTAN</span>
+        </div>
+        <div style="margin-top:auto;padding:3% 0;border-top:1px solid rgba(0,200,255,0.1);text-align:center;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:clamp(6px,0.58vw,10px);color:rgba(255,255,255,0.25);">Lab Maya v2.0 · Semikonduktor</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center -->
+    <div class="lab-center">
+      <div class="sim-vp">
+        <div class="loading-ov" id="ldOv"><div class="loading-ring"></div><div class="loading-txt">Menjalankan simulasi...</div></div>
+
+        <!-- Scene 0: Materials -->
+        <div class="sim-scene on" id="sc0">
+          <div class="mat-scene">
+            <div class="mat-ttl">⚡ ALIRAN ARUS LISTRIK — PERBANDINGAN MATERIAL</div>
+            <div class="mat-row">
+              <div class="mat-lbl" style="color:#ffab00;">KONDUKTOR<br><span style="font-size:clamp(6px,0.58vw,10px);opacity:0.6;">(Tembaga)</span></div>
+              <div class="mat-cct">
+                <div class="bat">⚡</div>
+                <div class="mat-wire" style="background:linear-gradient(90deg,#ffab00,#ff6d00);"></div>
+                <div class="mat-mat" style="background:rgba(255,171,0,0.28);border:1px solid #ffab00;color:#ffab00;">Cu</div>
+                <svg id="esvg0" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;"></svg>
+                <div class="bulb" id="bl0">💡</div>
+              </div>
+              <div class="mat-st" id="st0">—</div>
+            </div>
+            <div class="mat-row">
+              <div class="mat-lbl" style="color:#ef5350;">ISOLATOR<br><span style="font-size:clamp(6px,0.58vw,10px);opacity:0.6;">(Karet)</span></div>
+              <div class="mat-cct">
+                <div class="bat">⚡</div>
+                <div class="mat-wire" style="background:rgba(255,255,255,0.08);"></div>
+                <div class="mat-mat" style="background:rgba(239,83,80,0.18);border:1px solid #ef5350;color:#ef5350;">Rb</div>
+                <svg id="esvg1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;"></svg>
+                <div class="bulb" id="bl1">💡</div>
+              </div>
+              <div class="mat-st" id="st1">—</div>
+            </div>
+            <div class="mat-row">
+              <div class="mat-lbl" style="color:#00c8ff;">SEMIKONDUKTOR<br><span style="font-size:clamp(6px,0.58vw,10px);opacity:0.6;">(Silikon)</span></div>
+              <div class="mat-cct">
+                <div class="bat">⚡</div>
+                <div class="mat-wire" style="background:linear-gradient(90deg,rgba(0,200,255,0.25),rgba(0,200,255,0.08));"></div>
+                <div class="mat-mat" style="background:rgba(0,200,255,0.12);border:1px solid #00c8ff;color:#00c8ff;">Si</div>
+                <svg id="esvg2" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;"></svg>
+                <div class="bulb" id="bl2">💡</div>
+              </div>
+              <div class="mat-st" id="st2">—</div>
+            </div>
+            <div class="temp-row">
+              <div class="temp-lbl">🌡️ SUHU:</div>
+              <input type="range" id="tmpSlider" min="20" max="200" value="25" oninput="onTemp(this.value)">
+              <div class="temp-val" id="tmpVal">25°C</div>
+              <div class="temp-eff" id="tmpEff">Suhu normal</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 1: Dioda -->
+        <div class="sim-scene" id="sc1">
+          <div class="dioda-scene">
+            <div class="mat-ttl">⚡ SIMULASI DIODA P-N JUNCTION</div>
+            <!-- Forward -->
+            <div class="circuit-row">
+              <div class="cct-lbl">FORWARD<br>BIAS</div>
+              <div class="cct-pole" style="color:#ffeb00;">⊕ V+</div>
+              <div class="cct-wire" style="background:linear-gradient(90deg,#ffeb00,#ff9800);">
+                <svg id="eFI" style="width:100%;height:100%;position:absolute;top:0;overflow:visible;"></svg>
+              </div>
+              <div class="diode-sym">
+                <svg viewBox="0 0 60 40" fill="none">
+                  <polygon id="dtF" points="10,5 10,35 38,20" fill="rgba(0,200,255,0.35)" stroke="#00c8ff" stroke-width="2"/>
+                  <line x1="38" y1="5" x2="38" y2="35" stroke="#00c8ff" stroke-width="2.5"/>
+                  <line x1="0" y1="20" x2="10" y2="20" stroke="#00c8ff" stroke-width="2"/>
+                  <line x1="38" y1="20" x2="48" y2="20" stroke="#00c8ff" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="cct-wire" style="background:linear-gradient(90deg,#ff9800,#ffeb00);">
+                <svg id="eFO" style="width:100%;height:100%;position:absolute;top:0;overflow:visible;"></svg>
+              </div>
+              <div class="cct-bulb" id="bFwd">💡</div>
+              <div class="cct-pole" style="color:#4fc3f7;">⊖ V-</div>
+              <div class="cct-stat" id="stF" style="color:#39ff14;">—</div>
+            </div>
+            <!-- Reverse -->
+            <div class="circuit-row">
+              <div class="cct-lbl">REVERSE<br>BIAS</div>
+              <div class="cct-pole" style="color:#4fc3f7;">⊖ V-</div>
+              <div class="cct-wire" style="background:rgba(255,255,255,0.07);"></div>
+              <div class="diode-sym">
+                <svg viewBox="0 0 60 40" fill="none">
+                  <polygon points="10,5 10,35 38,20" fill="rgba(239,83,80,0.18)" stroke="#ef5350" stroke-width="2"/>
+                  <line x1="38" y1="5" x2="38" y2="35" stroke="#ef5350" stroke-width="2.5"/>
+                  <line x1="0" y1="20" x2="10" y2="20" stroke="#ef5350" stroke-width="2"/>
+                  <line x1="38" y1="20" x2="48" y2="20" stroke="#ef5350" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="cct-wire" style="background:rgba(255,255,255,0.07);"></div>
+              <div class="cct-bulb" id="bRev">💡</div>
+              <div class="cct-pole" style="color:#ffeb00;">⊕ V+</div>
+              <div class="cct-stat" id="stR" style="color:#ef5350;">—</div>
+            </div>
+            <div class="volt-row">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:clamp(8px,0.72vw,13px);color:rgba(255,255,255,0.55);white-space:nowrap;">Tegangan:</div>
+              <input type="range" id="vSlider" min="0" max="100" value="50" oninput="onVolt(this.value)">
+              <div style="background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.28);border-radius:7px;padding:0.6vh 1.5vw;font-family:'Share Tech Mono',monospace;font-size:clamp(8px,0.72vw,13px);color:#00f5ff;white-space:nowrap;">V = <span id="vVal">5.0</span>V</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 2: Transistor -->
+        <div class="sim-scene" id="sc2">
+          <div class="trans-scene">
+            <div class="mat-ttl">⚡ SIMULASI TRANSISTOR NPN — SAKLAR ELEKTRONIK</div>
+            <canvas id="tCanvas"></canvas>
+            <div class="trans-ctrl">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:clamp(7px,0.68vw,12px);color:rgba(255,255,255,0.55);white-space:nowrap;">Arus Basis (I_B):</div>
+              <input type="range" id="ibSlider" min="0" max="100" value="0" oninput="onIb(this.value)">
+              <div style="font-family:'Share Tech Mono',monospace;font-size:clamp(8px,0.72vw,13px);color:#ffea00;width:5vw;white-space:nowrap;" id="ibVal">0 µA</div>
+            </div>
+            <div class="trans-info">
+              <div class="info-pill">I_C: <span id="icV">0 mA</span></div>
+              <div class="info-pill warm">Status: <span id="tSt">OFF</span></div>
+              <div class="info-pill cool">hFE: <span id="hfe">100</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- sim-vp -->
+
+      <!-- Controls -->
+      <div class="lab-ctrl">
+        <button class="ctrl-btn" onclick="runSim()">▶ Jalankan Simulasi</button>
+        <button class="ctrl-btn rst" onclick="resetSim()">↺ Reset</button>
+        <button class="ctrl-btn alz" onclick="showAna()">📊 Tampilkan Analisis</button>
+        <div class="sim-st" id="simSt">Pilih simulasi dan klik Jalankan</div>
+      </div>
+    </div><!-- lab-center -->
+
+    <!-- Right panel -->
+    <div class="lab-right">
+      <div class="panel-ttl">📊 Panel Analisis</div>
+      <div class="ana-panel">
+        <div class="ana-card"><h5>📋 Petunjuk</h5><p>Pilih simulasi, atur kondisi, lalu klik "Jalankan Simulasi". Setelah selesai klik "Tampilkan Analisis".</p></div>
+        <div class="ana-card"><h5>⚡ Indikator Real-time</h5>
+          <div class="ind-row"><div class="ind-lbl">Arus Mengalir</div><div class="ind-v" id="iv0" style="color:#39ff14;">0%</div><div class="ind-bw"><div class="ind-bf" id="ib0" style="width:0%;background:#39ff14;"></div></div></div>
+          <div class="ind-row"><div class="ind-lbl">Konduktivitas</div><div class="ind-v" id="iv1" style="color:#ffab00;">0%</div><div class="ind-bw"><div class="ind-bf" id="ib1" style="width:0%;background:#ffab00;"></div></div></div>
+          <div class="ind-row"><div class="ind-lbl">Resistansi</div><div class="ind-v" id="iv2" style="color:#ef5350;">100%</div><div class="ind-bw"><div class="ind-bf" id="ib2" style="width:100%;background:#ef5350;"></div></div></div>
+        </div>
+        <div class="ana-res" id="anaRes"><h5>🔬 Hasil Analisis</h5><p id="anaTxt"></p></div>
+        <div class="ana-card conc-card" id="concCard" style="display:none;background:rgba(0,50,20,0.4);border-color:rgba(0,200,100,0.2);"><h5 style="color:#39ff14;">✅ Kesimpulan</h5><p id="concTxt"></p></div>
+      </div>
+    </div>
+
+  </div><!-- lab-body -->
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     REFLEKSI
+═══════════════════════════════════════════════ -->
+<div class="page inner-page" id="refleksi">
+  <div class="page-hdr">
+    <button class="btn-back" onclick="go('menu')">← Kembali</button>
+    <div><div class="hdr-title">✅ Refleksi Pembelajaran</div><div class="hdr-sub">Uji Pemahamanmu tentang Semikonduktor</div></div>
+  </div>
+  <div class="refl-body">
+    <div class="quiz-prog">
+      <div class="quiz-ctr" id="qCtr">Soal 1 / 10</div>
+      <div class="prog-bar-w"><div class="prog-bar" id="qProg" style="width:10%;"></div></div>
+      <div class="quiz-sc" id="qSc">Skor: 0</div>
+    </div>
+    <div class="quiz-card" id="qCard">
+      <div class="quiz-q" id="qTxt"></div>
+      <div class="quiz-opts" id="qOpts"></div>
+      <div class="quiz-fb" id="qFb"></div>
+      <div class="quiz-nav"><button class="btn-next" id="btnNext" onclick="nextQ()" style="display:none;">Soal Berikutnya →</button></div>
+    </div>
+    <div class="score-scr" id="scoreScr">
+      <div class="score-circle"><div class="score-num" id="fScore">0</div><div class="score-of">dari 100</div></div>
+      <div class="score-title" id="sTitle"></div>
+      <div class="score-desc" id="sDesc"></div>
+      <div class="score-acts">
+        <button class="btn-redo" onclick="initQuiz()">🔄 Ulangi</button>
+        <button class="btn-next" onclick="go('menu')">⌂ Menu Utama</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════ -->
+<script>
+/* ─── SOUND ─── */
+let _ac = null;
+const ac = () => { if(!_ac) _ac = new (window.AudioContext||window.webkitAudioContext)(); return _ac; };
+function tone(f,t='sine',d=0.14,v=0.13){
+  try{const o=ac().createOscillator(),g=ac().createGain();o.connect(g);g.connect(ac().destination);o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac().currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac().currentTime+d);o.start();o.stop(ac().currentTime+d);}catch(e){}
+}
+const sfx={
+  click:   ()=>tone(880,'square',0.07,0.09),
+  nav:     ()=>{tone(440,'sine',0.09,0.11);setTimeout(()=>tone(660,'sine',0.11,0.09),75);},
+  start:   ()=>[440,550,660,880].forEach((f,i)=>setTimeout(()=>tone(f,'sine',0.09,0.14),i*55)),
+  ana:     ()=>[880,1100,1320].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',0.11,0.11),i*75)),
+  ok:      ()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,'sine',0.14,0.18),i*90)),
+  wrong:   ()=>{tone(220,'sawtooth',0.18,0.11);setTimeout(()=>tone(180,'sawtooth',0.13,0.09),95);},
+  score:   ()=>[523,587,659,698,784,880,988,1047].forEach((f,i)=>setTimeout(()=>tone(f,'sine',0.18,0.18),i*70)),
+  change:  ()=>tone(660,'triangle',0.07,0.07),
+};
+
+/* ─── NAVIGATION ─── */
+let curPage = 'splash';
+function go(id){
+  sfx.nav();
+  document.getElementById(curPage).classList.remove('active');
+  const p = document.getElementById(id);
+  p.classList.add('active','pt');
+  setTimeout(()=>p.classList.remove('pt'),500);
+  curPage = id;
+  if(id==='lab') initLab();
+  if(id==='refleksi') initQuiz();
+  if(id==='splash') initSplash();
+}
+
+/* ─── SPLASH CANVAS ─── */
+function initSplash(){
+  const cv = document.getElementById('splashCanvas');
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const ctx = cv.getContext('2d');
+  const pts = Array.from({length:55},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.8+0.4,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,c:['#00f5ff','#ffea00','#7c3aed','#0066ff'][Math.random()*4|0]}));
+  const nds = Array.from({length:18},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height}));
+  function draw(){
+    if(curPage!=='splash')return;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle='rgba(0,200,255,0.07)'; ctx.lineWidth=1;
+    nds.forEach((a,i)=>nds.slice(i+1).forEach(b=>{
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<cv.width*.18){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    }));
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=cv.width; if(p.x>cv.width)p.x=0;
+      if(p.y<0)p.y=cv.height; if(p.y>cv.height)p.y=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.c+'99'; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+initSplash();
+
+/* ─── MATERI ─── */
+function showMs(i,el){
+  sfx.click();
+  document.querySelectorAll('.ms').forEach(s=>s.classList.remove('show'));
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById('ms'+i).classList.add('show');
+  el.classList.add('active');
+}
+
+/* ─── LAB ─── */
+let curSim=0, simDone=false;
+function initLab(){ selSim(0,document.querySelector('.lab-tab')); drawTrans(0); }
+
+function selSim(i,el){
+  sfx.click(); curSim=i; simDone=false;
+  document.querySelectorAll('.sim-scene').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.lab-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sc'+i).classList.add('on');
+  if(el)el.classList.add('active');
+  // Sync sidebar item highlight
+  document.querySelectorAll('.sim-item').forEach((s,j)=>s.classList.toggle('on',j===i));
+  resetSim();
+  // Start/stop transistor animation loop
+  if(i===2){ setTimeout(startTransAnim,60); }
+  else { cancelAnimationFrame(transAnimId); transAnimId=null; }
+}
+function selSimItem(i){
+  sfx.click();
+  document.querySelectorAll('.sim-item').forEach(s=>s.classList.remove('on'));
+  document.getElementById('si'+i).classList.add('on');
+  selSim(i,document.querySelectorAll('.lab-tab')[i]);
+}
+
+function loading(){
+  return new Promise(r=>{
+    const ov=document.getElementById('ldOv');
+    ov.classList.add('show');
+    setTimeout(()=>{ov.classList.remove('show');r();},1100);
+  });
+}
+
+async function runSim(){
+  sfx.start();
+  document.getElementById('simSt').textContent='⏳ Simulasi berjalan...';
+  await loading();
+  simDone=true;
+  if(curSim===0) runMat();
+  else if(curSim===1) runDioda();
+  else runTrans();
+  updateInds();
+  document.getElementById('simSt').textContent='✓ Simulasi selesai — klik Tampilkan Analisis';
+}
+
+/* Scene 0 */
+function runMat(){
+  const tmp=+document.getElementById('tmpSlider').value;
+  const cfg=[
+    {flow:.95,col:'#ffab00',lbl:'✓ MENGALIR',on:true},
+    {flow:.02,col:'#ef5350',lbl:'✗ BLOKIR',on:false},
+    {flow:tmp>80?.65:.28,col:'#00c8ff',lbl:tmp>80?'▲ MENINGKAT':'~ SEBAGIAN',on:tmp>50}
+  ];
+  cfg.forEach((c,i)=>{
+    const bl=document.getElementById('bl'+i);
+    const st=document.getElementById('st'+i);
+    const sv=document.getElementById('esvg'+i);
+    bl.className='bulb'+(c.on?' on':'');
+    bl.textContent=c.on?'💡':'🔦';
+    st.textContent=c.lbl; st.style.color=c.col;
+    sv.innerHTML='';
+    if(c.flow>.08){
+      const n=Math.round(c.flow*7);
+      for(let j=0;j<n;j++){
+        const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        ci.setAttribute('r','5'); ci.setAttribute('fill',c.col); ci.setAttribute('cy','50%');
+        ci.style.filter=`drop-shadow(0 0 3px ${c.col})`;
+        const a=document.createElementNS('http://www.w3.org/2000/svg','animate');
+        a.setAttribute('attributeName','cx'); a.setAttribute('from','3%'); a.setAttribute('to','97%');
+        a.setAttribute('dur',`${(1.4+j*.28)/c.flow}s`); a.setAttribute('begin',`${j*.28}s`); a.setAttribute('repeatCount','indefinite');
+        ci.appendChild(a); sv.appendChild(ci);
+      }
+    }
+  });
+}
+function onTemp(v){
+  sfx.change();
+  document.getElementById('tmpVal').textContent=v+'°C';
+  document.getElementById('tmpEff').textContent=v>80?'Si: Konduktivitas naik!':v>50?'Si: Sedikit meningkat':'Normal';
+  if(simDone&&curSim===0){runMat();updateInds();refreshAna();}
+}
+
+/* Scene 1 */
+function runDioda(){
+  const v=parseFloat(document.getElementById('vVal').textContent);
+  const on=v>0.7;
+  const bF=document.getElementById('bFwd'), bR=document.getElementById('bRev');
+  const sF=document.getElementById('stF'), sR=document.getElementById('stR');
+  bF.className='cct-bulb'+(on?' on':''); sF.textContent=on?'✓ ON':'— OFF';
+  bR.className='cct-bulb'; sR.textContent='✗ OFF';
+  const fi=document.getElementById('eFI'); fi.innerHTML='';
+  if(on){
+    for(let j=0;j<5;j++){
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('r','4'); c.setAttribute('fill','#ffeb00'); c.setAttribute('cy','50%');
+      c.style.filter='drop-shadow(0 0 3px #ffeb00)';
+      const a=document.createElementNS('http://www.w3.org/2000/svg','animate');
+      a.setAttribute('attributeName','cx'); a.setAttribute('from','2%'); a.setAttribute('to','98%');
+      a.setAttribute('dur',`${1.1+j*.22}s`); a.setAttribute('begin',`${j*.22}s`); a.setAttribute('repeatCount','indefinite');
+      c.appendChild(a); fi.appendChild(c);
+    }
+  }
+  sfx.change();
+}
+function onVolt(v){
+  sfx.change();
+  document.getElementById('vVal').textContent=(v/10).toFixed(1);
+  if(simDone&&curSim===1){runDioda();updateInds();refreshAna();}
+}
+
+/* Scene 2 */
+function runTrans(){ drawTrans(+document.getElementById('ibSlider').value); }
+function onIb(v){
+  sfx.change();
+  document.getElementById('ibVal').textContent=v+' µA';
+  const ic=v>10?(v*1.0).toFixed(1):'0';
+  document.getElementById('icV').textContent=ic+' mA';
+  document.getElementById('tSt').textContent=v>10?(v>60?'SATURASI':'AKTIF'):'CUTOFF';
+  drawTrans(+v);
+  if(simDone&&curSim===2){updateInds();refreshAna();}
+}
+
+function drawTrans(ib){
+  const cv=document.getElementById('tCanvas');
+  if(!cv) return;
+  const rect=cv.getBoundingClientRect();
+  if(!rect.width||!rect.height) return;
+  cv.width=rect.width*2; cv.height=rect.height*2;
+  const ctx=cv.getContext('2d'); ctx.scale(2,2);
+  const W=rect.width, H=rect.height;
+  ctx.clearRect(0,0,W,H);
+  const on=ib>10;
+  /* grid */
+  ctx.strokeStyle='rgba(0,200,255,0.05)'; ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=W*.05){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=H*.08){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  /* transistor body */
+  const cx=W*.42, cy=H*.5;
+  ctx.strokeStyle='#00c8ff'; ctx.lineWidth=2; ctx.shadowColor='#00c8ff'; ctx.shadowBlur=8;
+  /* vertical */
+  ctx.beginPath(); ctx.moveTo(cx,cy-H*.28); ctx.lineTo(cx,cy+H*.28); ctx.stroke();
+  /* collector */
+  ctx.beginPath(); ctx.moveTo(cx,cy-H*.14); ctx.lineTo(cx+W*.22,cy-H*.3); ctx.stroke();
+  /* emitter */
+  ctx.beginPath(); ctx.moveTo(cx,cy+H*.14); ctx.lineTo(cx+W*.22,cy+H*.3); ctx.stroke();
+  /* arrow emitter */
+  ctx.fillStyle='#00c8ff'; ctx.beginPath();
+  ctx.moveTo(cx+W*.22,cy+H*.3); ctx.lineTo(cx+W*.15,cy+H*.24); ctx.lineTo(cx+W*.17,cy+H*.33); ctx.closePath(); ctx.fill();
+  /* base */
+  ctx.beginPath(); ctx.moveTo(cx-W*.22,cy); ctx.lineTo(cx,cy); ctx.stroke();
+  ctx.shadowBlur=0;
+  /* labels */
+  ctx.font=`${Math.max(9,W*.048)}px 'Share Tech Mono',monospace`;
+  ctx.fillStyle='rgba(255,255,255,0.55)';
+  ctx.fillText('B',cx-W*.3,cy+W*.025);
+  ctx.fillText('C',cx+W*.24,cy-H*.26);
+  ctx.fillText('E',cx+W*.24,cy+H*.34);
+  /* supply lines */
+  ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(cx+W*.22,cy-H*.3); ctx.lineTo(cx+W*.22,cy-H*.42); ctx.lineTo(W*.88,cy-H*.42);
+  ctx.moveTo(cx+W*.22,cy+H*.3); ctx.lineTo(cx+W*.22,cy+H*.44); ctx.lineTo(W*.88,cy+H*.44);
+  ctx.stroke();
+  /* Vcc */
+  ctx.fillStyle='#ffeb00'; ctx.fillText('Vcc',W*.88,cy-H*.38);
+  ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.fillText('GND',W*.86,cy+H*.5);
+  /* bulb */
+  const bx=W*.88, by=cy-H*.52;
+  ctx.beginPath(); ctx.arc(bx,by,H*.1,0,Math.PI*2);
+  if(on){ctx.strokeStyle='#ffeb00';ctx.lineWidth=2;ctx.shadowColor='#ffeb00';ctx.shadowBlur=25;ctx.fillStyle='rgba(255,235,0,0.35)';ctx.fill();}
+  else{ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1.5;ctx.shadowBlur=0;}
+  ctx.stroke(); ctx.shadowBlur=0;
+  /* base wave signal */
+  const tNow=Date.now()/1000;
+  if(ib>0){
+    ctx.strokeStyle='#ffab00'; ctx.lineWidth=2; ctx.shadowColor='#ffab00'; ctx.shadowBlur=6;
+    ctx.beginPath(); ctx.moveTo(W*.08,cy);
+    for(let x=W*.08;x<cx-W*.22;x+=2){
+      ctx.lineTo(x,cy+Math.sin(x*.25 - tNow*6)*(ib/100)*H*.2);
+    }
+    ctx.stroke(); ctx.shadowBlur=0;
+    /* moving base particle */
+    const bp=(tNow*0.35)%1;
+    const bpx=W*.08 + bp*((cx-W*.22)-W*.08);
+    ctx.fillStyle='#ffab00';
+    ctx.shadowColor='#ffab00'; ctx.shadowBlur=10;
+    ctx.beginPath();
+    ctx.arc(bpx, cy+Math.sin(bpx*.25 - tNow*6)*(ib/100)*H*.2, 3, 0, Math.PI*2);
+    ctx.fill(); ctx.shadowBlur=0;
+  }
+  /* collector current — animated flowing particles around the loop */
+  if(on){
+    const alpha=Math.min(.95,ib/40);
+    /* draw the full loop path lightly */
+    ctx.strokeStyle=`rgba(57,255,20,${alpha*0.45})`;
+    ctx.lineWidth=2.2;
+    ctx.shadowColor='#39ff14'; ctx.shadowBlur=10;
+    ctx.beginPath();
+    /* top loop: collector → up → right → bulb */
+    ctx.moveTo(cx+W*.22,cy-H*.3);
+    ctx.lineTo(cx+W*.22,cy-H*.42);
+    ctx.lineTo(W*.88,cy-H*.42);
+    ctx.lineTo(W*.88,by+H*.1);
+    /* bottom loop: bulb → down → left → emitter */
+    ctx.moveTo(W*.88,cy+H*.44);
+    ctx.lineTo(cx+W*.22,cy+H*.44);
+    ctx.lineTo(cx+W*.22,cy+H*.3);
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    /* define the collector loop as a polyline so particles can travel along it */
+    const loopPts=[
+      [cx+W*.22, cy-H*.3],
+      [cx+W*.22, cy-H*.42],
+      [W*.88,    cy-H*.42],
+      [W*.88,    by+H*.1],
+    ];
+    /* cumulative length for parametric travel */
+    let segLens=[], total=0;
+    for(let k=0;k<loopPts.length-1;k++){
+      const dx=loopPts[k+1][0]-loopPts[k][0], dy=loopPts[k+1][1]-loopPts[k][1];
+      const L=Math.hypot(dx,dy); segLens.push(L); total+=L;
+    }
+    const nDots=Math.max(3,Math.round(ib/14));
+    const speed=0.28+ib/260;
+    for(let d=0; d<nDots; d++){
+      const u=((tNow*speed + d/nDots)%1)*total;
+      let acc=0, px=0, py=0;
+      for(let k=0;k<segLens.length;k++){
+        if(u<=acc+segLens[k]){
+          const t=(u-acc)/segLens[k];
+          px=loopPts[k][0]+(loopPts[k+1][0]-loopPts[k][0])*t;
+          py=loopPts[k][1]+(loopPts[k+1][1]-loopPts[k][1])*t;
+          break;
+        }
+        acc+=segLens[k];
+      }
+      ctx.fillStyle=`rgba(57,255,20,${alpha})`;
+      ctx.shadowColor='#39ff14'; ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.arc(px,py,3.2,0,Math.PI*2); ctx.fill();
+    }
+    ctx.shadowBlur=0;
+  }
+  /* status */
+  ctx.font=`bold ${Math.max(10,W*.055)}px 'Orbitron',monospace`;
+  ctx.fillStyle=on?'#39ff14':'#ef5350';
+  ctx.fillText(ib>10?(ib>60?'SATURASI':'AKTIF'):'CUTOFF',W*.04,H*.12);
+}
+
+let transAnimId=null;
+function startTransAnim(){
+  if(transAnimId) cancelAnimationFrame(transAnimId);
+  function loop(){
+    if(curPage!=='lab'||curSim!==2){ transAnimId=null; return; }
+    const s=document.getElementById('ibSlider');
+    if(s) drawTrans(+s.value);
+    transAnimId=requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* indicators */
+function updateInds(){
+  let cur=0,con=0,res=100;
+  if(curSim===0){const t=+document.getElementById('tmpSlider').value;cur=65+(t>80?20:0);con=cur;res=100-cur;}
+  else if(curSim===1){const v=parseFloat(document.getElementById('vVal').textContent);cur=v>.7?Math.min(100,v*14):0;con=cur;res=100-cur;}
+  else{const ib=+document.getElementById('ibSlider').value;cur=ib>10?Math.min(100,ib):0;con=cur;res=100-cur;}
+  animInd('iv0','ib0',cur,'%','#39ff14');
+  animInd('iv1','ib1',con,'%','#ffab00');
+  animInd('iv2','ib2',res,'%','#ef5350');
+}
+function animInd(ti,bi,tgt,u,col){
+  const te=document.getElementById(ti), be=document.getElementById(bi);
+  let cur=parseInt(te.textContent)||0, fr=0;
+  const step=(tgt-cur)/20;
+  function run(){if(fr++>20){te.textContent=Math.round(tgt)+u;be.style.width=tgt+'%';return;}cur+=step;te.textContent=Math.round(cur)+u;be.style.width=Math.max(0,Math.min(100,cur))+'%';requestAnimationFrame(run);}
+  run();
+}
+
+function resetSim(){
+  sfx.click(); simDone=false;
+  document.getElementById('simSt').textContent='Pilih simulasi dan klik Jalankan';
+  document.getElementById('anaRes').classList.remove('show');
+  document.getElementById('concCard').style.display='none';
+  for(let i=0;i<3;i++){const b=document.getElementById('bl'+i);const s=document.getElementById('st'+i);const e=document.getElementById('esvg'+i);if(b){b.className='bulb';b.textContent='💡';}if(s)s.textContent='—';if(e)e.innerHTML='';}
+  ['bFwd','bRev'].forEach(id=>{const b=document.getElementById(id);if(b)b.className='cct-bulb';});
+  const fi=document.getElementById('eFI');if(fi)fi.innerHTML='';
+  ['stF','stR'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='—';});
+  document.getElementById('ibSlider').value=0; document.getElementById('ibVal').textContent='0 µA';
+  document.getElementById('icV').textContent='0 mA'; document.getElementById('tSt').textContent='OFF';
+  drawTrans(0);
+  animInd('iv0','ib0',0,'%','#39ff14'); animInd('iv1','ib1',0,'%','#ffab00'); animInd('iv2','ib2',100,'%','#ef5350');
+}
+
+/* ─── DYNAMIC ANALYSIS & CONCLUSION ─── */
+function buildAna(){
+  if(curSim===0){
+    const t=+document.getElementById('tmpSlider').value;
+    const siFlow = t>120?'tinggi':t>80?'sedang-tinggi':t>50?'sedikit meningkat':'rendah';
+    const siPct  = t>120?'~70%':t>80?'~60%':t>50?'~35%':'~25%';
+    const siNote = t>120
+      ? 'Pada suhu tinggi ini, energi termal cukup untuk mengeksitasi banyak elektron melewati gap energi — Si berperilaku hampir seperti konduktor.'
+      : t>80
+      ? 'Suhu sudah cukup tinggi, konduktivitas Si meningkat nyata dibanding kondisi normal.'
+      : t>50
+      ? 'Suhu sedikit di atas normal, sebagian elektron mulai tereksitasi.'
+      : 'Pada suhu normal, hanya sedikit elektron yang memiliki energi cukup untuk konduksi.';
+    const t_text =
+`Hasil simulasi pada SUHU = ${t}°C:
+
+• KONDUKTOR (Cu): arus mengalir ~95%. Elektron bebas berlimpah, hambatan sangat rendah. Lampu menyala terang — tidak terpengaruh suhu secara signifikan pada rentang ini.
+
+• ISOLATOR (Karet): arus ~2%. Gap energi sangat besar, tidak ada elektron bebas. Lampu tetap mati walau suhu dinaikkan.
+
+• SEMIKONDUKTOR (Si): arus ${siFlow} (${siPct}). ${siNote}`;
+    const c_text = t>80
+      ? `Pada ${t}°C, konduktivitas silikon meningkat signifikan — membuktikan karakteristik unik semikonduktor yang berlawanan dengan logam (yang justru makin resistif saat panas).`
+      : `Pada ${t}°C, silikon masih berperilaku semikonduktor "normal". Coba naikkan suhu di atas 80°C untuk melihat peningkatan konduktivitas yang jelas.`;
+    return {t:t_text, c:c_text};
+  }
+  if(curSim===1){
+    const v=parseFloat(document.getElementById('vVal').textContent);
+    const on=v>=0.7;
+    const mode = v>=5 ? 'Forward bias kuat' : v>=2 ? 'Forward bias normal' : v>=0.7 ? 'Forward bias ambang' : v>0 ? 'Di bawah ambang (0.7V)' : 'Tidak ada tegangan';
+    const fwdStatus = on ? '✓ ON — arus mengalir, lampu menyala' : '✗ OFF — belum melewati barrier potensial 0.7V';
+    const fwdNote = v>=5
+      ? 'Barrier potensial P-N sudah jauh terlampaui, elektron mengalir bebas dari N ke P.'
+      : v>=2
+      ? 'Tegangan cukup untuk forward bias penuh, arus mengalir stabil.'
+      : v>=0.7
+      ? 'Tegangan baru saja melewati ambang 0.7V — arus mulai mengalir tapi masih kecil.'
+      : v>0
+      ? `Tegangan ${v.toFixed(1)}V masih di bawah ambang 0.7V, barrier potensial belum teratasi.`
+      : 'Belum ada tegangan yang diberikan.';
+    const t_text =
+`Hasil simulasi pada TEGANGAN = ${v.toFixed(1)}V (${mode}):
+
+• FORWARD BIAS: ${fwdStatus}
+  ${fwdNote}
+
+• REVERSE BIAS: ✗ OFF — polaritas terbalik membuat depletion region melebar. Hanya arus bocor sangat kecil (~μA) yang mengalir, lampu tetap mati terlepas dari besar tegangan.
+
+Inilah karakteristik "katup satu arah" dari dioda P-N junction.`;
+    const c_text = on
+      ? `Pada ${v.toFixed(1)}V, dioda dalam kondisi forward bias dan menghantarkan arus. Arah sebaliknya tetap diblokir — inilah dasar rangkaian penyearah (rectifier) AC→DC.`
+      : `Pada ${v.toFixed(1)}V, dioda belum menghantarkan karena tegangan masih di bawah ambang 0.7V (untuk dioda silikon). Naikkan tegangan di atas 0.7V untuk mengaktifkan forward bias.`;
+    return {t:t_text, c:c_text};
+  }
+  /* Scene 2: Transistor */
+  const ib=+document.getElementById('ibSlider').value;
+  const ic=ib>10?(ib*1.0):0;
+  const state = ib>60 ? 'SATURASI' : ib>10 ? 'AKTIF' : 'CUTOFF';
+  const stateDesc = ib>60
+    ? 'Transistor fully ON. Arus kolektor mencapai maksimum dan dibatasi oleh resistor beban, bukan lagi oleh arus basis. Lampu menyala penuh.'
+    : ib>10
+    ? `Transistor berada di daerah aktif — arus basis mengontrol arus kolektor secara linear (I_C ≈ hFE × I_B = 100 × ${ib}µA = ${(ib*100/1000).toFixed(1)}mA teoretis).`
+    : 'Transistor OFF — arus basis terlalu kecil untuk membias junction B-E. Tidak ada arus kolektor, lampu mati.';
+  const t_text =
+`Hasil simulasi pada I_B = ${ib} µA  (I_C ≈ ${ic.toFixed(1)} mA):
+
+• STATUS: ${state}
+  ${stateDesc}
+
+• PENGUATAN (hFE): arus basis kecil (μA) mengontrol arus kolektor yang jauh lebih besar (mA) — rasio ~100× pada transistor ini. Inilah prinsip penguatan arus.
+
+• FUNGSI: ${ib>10?'Transistor bekerja sebagai saklar tertutup / penguat aktif.':'Transistor bekerja sebagai saklar terbuka.'}`;
+  const c_text = ib>60
+    ? `Pada I_B = ${ib}µA, transistor dalam saturasi penuh — berfungsi sebagai saklar ON. Inilah kondisi yang digunakan pada logika digital (bit "1").`
+    : ib>10
+    ? `Pada I_B = ${ib}µA, transistor di daerah aktif — cocok untuk penguat sinyal analog. Arus basis kecil mengontrol arus kolektor besar.`
+    : `Pada I_B = ${ib}µA, transistor dalam CUTOFF — saklar OFF / logika digital "0". Beri arus basis >10µA untuk mengaktifkannya.`;
+  return {t:t_text, c:c_text};
+}
+
+function showAna(){
+  if(!simDone){sfx.wrong();document.getElementById('simSt').textContent='⚠ Jalankan simulasi dahulu!';return;}
+  sfx.ana();
+  const {t,c}=buildAna();
+  document.getElementById('anaTxt').textContent=t;
+  document.getElementById('anaRes').classList.add('show');
+  document.getElementById('concCard').style.display='block';
+  document.getElementById('concTxt').textContent=c;
+}
+
+/* Refresh analysis text live if it's currently visible — called from slider handlers */
+function refreshAna(){
+  const ar=document.getElementById('anaRes');
+  if(!ar||!ar.classList.contains('show'))return;
+  const {t,c}=buildAna();
+  document.getElementById('anaTxt').textContent=t;
+  document.getElementById('concTxt').textContent=c;
+}
+
+/* ─── QUIZ ─── */
+const Qs=[
+  {q:'Apa yang dimaksud dengan semikonduktor?',o:['Bahan yang sepenuhnya menghantarkan arus','Bahan dengan konduktivitas antara konduktor dan isolator','Bahan yang tidak dapat menghantarkan arus','Logam dengan resistansi sangat tinggi'],a:1,f:'Semikonduktor memiliki konduktivitas di antara konduktor dan isolator, dapat dikendalikan melalui doping, suhu, atau cahaya.'},
+  {q:'Bahan semikonduktor paling umum digunakan dalam industri elektronik adalah...',o:['Germanium (Ge)','Galium Arsenida (GaAs)','Silikon (Si)','Tembaga (Cu)'],a:2,f:'Silikon paling umum karena berlimpah di alam, stabil pada suhu tinggi, dan mudah diolah dalam proses manufaktur.'},
+  {q:'Apa yang terjadi pada konduktivitas semikonduktor ketika suhunya dinaikkan?',o:['Berkurang drastis','Tidak berubah sama sekali','Meningkat','Menjadi nol'],a:2,f:'Konduktivitas semikonduktor meningkat saat suhu naik karena lebih banyak elektron mendapat energi untuk melompati gap energi.'},
+  {q:'Proses penambahan atom asing ke semikonduktor untuk mengubah sifat listriknya disebut...',o:['Oksidasi','Doping','Kondensasi','Kristalisasi'],a:1,f:'Doping adalah penambahan atom impuritas (donor/akseptor) untuk membuat semikonduktor tipe-N atau tipe-P.'},
+  {q:'Dioda semikonduktor berfungsi sebagai...',o:['Penguat arus dua arah','Katup arus satu arah','Penyimpan muatan listrik','Pembangkit sinyal'],a:1,f:'Dioda hanya mengizinkan arus dalam satu arah (forward bias) dan menghambat di arah sebaliknya (reverse bias).'},
+  {q:'Pada kondisi reverse bias, apa yang terjadi pada dioda?',o:['Arus mengalir maksimum','Dioda rusak permanen','Hampir tidak ada arus yang mengalir','Dioda berfungsi sebagai resistor'],a:2,f:'Pada reverse bias, depletion region melebar sehingga hampir tidak ada arus — hanya arus bocor sangat kecil.'},
+  {q:'Transistor NPN berfungsi sebagai saklar ON ketika...',o:['Tegangan emitor lebih tinggi dari kolektor','Arus basis cukup diberikan','Basis tidak dihubungkan ke mana-mana','Suhu sangat rendah'],a:1,f:'Arus basis yang cukup membuat transistor masuk mode saturasi (ON), mengalirkan arus kolektor ke emitor.'},
+  {q:'Manakah yang merupakan contoh konduktor?',o:['Silikon','Karet','Tembaga','Kaca'],a:2,f:'Tembaga adalah konduktor baik karena elektron bebasnya berlimpah. Silikon = semikonduktor. Karet & kaca = isolator.'},
+  {q:'LED (Light Emitting Diode) mengubah...',o:['Cahaya menjadi listrik','Listrik menjadi cahaya','Panas menjadi listrik','Listrik menjadi suara'],a:1,f:'LED mengubah listrik menjadi cahaya melalui elektroluminesens pada sambungan P-N semikonduktor.'},
+  {q:'Semikonduktor tipe-P dibentuk dengan menambahkan atom...',o:['Donor seperti fosfor','Akseptor seperti boron','Netral seperti karbon','Logam seperti tembaga'],a:1,f:'Tipe-P menggunakan atom akseptor (boron) yang menciptakan "hole" — pembawa muatan positif.'}
+];
+let cQ=0,score=0,answered=false;
+
+function initQuiz(){
+  cQ=0;score=0;answered=false;
+  document.getElementById('qCard').style.display='grid';
+  document.getElementById('scoreScr').classList.remove('show');
+  showQ();
+}
+function showQ(){
+  answered=false;
+  const q=Qs[cQ];
+  document.getElementById('qTxt').innerHTML=`<span class="q-num">${cQ+1}</span><span>${q.q}</span>`;
+  document.getElementById('qCtr').textContent=`Soal ${cQ+1} / ${Qs.length}`;
+  document.getElementById('qProg').style.width=`${((cQ+1)/Qs.length)*100}%`;
+  document.getElementById('qSc').textContent='Skor: '+score;
+  document.getElementById('qFb').classList.remove('show');
+  document.getElementById('btnNext').style.display='none';
+  const c=document.getElementById('qOpts'); c.innerHTML='';
+  q.o.forEach((opt,i)=>{
+    const d=document.createElement('div');
+    d.className='quiz-opt';
+    d.innerHTML=`<div class="opt-lt">${'ABCD'[i]}</div>${opt}`;
+    d.onclick=()=>pick(i,d);
+    c.appendChild(d);
+  });
+}
+function pick(i,el){
+  if(answered)return; answered=true; sfx.click();
+  const q=Qs[cQ];
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.classList.add('disabled'));
+  if(i===q.a){el.classList.add('correct');score+=10;sfx.ok();}
+  else{el.classList.add('wrong');document.querySelectorAll('.quiz-opt')[q.a].classList.add('correct');sfx.wrong();}
+  document.getElementById('qFb').textContent='💡 '+q.f;
+  document.getElementById('qFb').classList.add('show');
+  document.getElementById('qSc').textContent='Skor: '+score;
+  if(cQ<Qs.length-1)document.getElementById('btnNext').style.display='block';
+  else setTimeout(showScore,1600);
+}
+function nextQ(){sfx.click();cQ++;showQ();}
+function showScore(){
+  sfx.score();
+  document.getElementById('qCard').style.display='none';
+  document.getElementById('scoreScr').classList.add('show');
+  document.getElementById('fScore').textContent=score;
+  const t=score>=90?'🏆 Luar Biasa!':score>=70?'⭐ Bagus!':score>=50?'📚 Terus Belajar!':'💪 Jangan Menyerah!';
+  const d=score>=90?'Kamu menguasai materi semikonduktor dengan sempurna!':score>=70?'Pemahamanmu sudah baik, sedikit lagi untuk sempurna!':score>=50?'Pelajari kembali materi dan coba lagi!':'Pelajari ulang bab dioda dan transistor, lalu coba lagi!';
+  document.getElementById('sTitle').textContent=t;
+  document.getElementById('sDesc').textContent=d;
+}
+
+/* ─── TAB CHANGE → start transistor anim ─── */
+/* ─── TAB CHANGE: handled inside selSim() now ─── */
+
+/* ─── RESIZE: re-init splash canvas ─── */
+window.addEventListener('resize',()=>{if(curPage==='splash')initSplash();});
+</script>
+</body>
+</html>
